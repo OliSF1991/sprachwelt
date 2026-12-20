@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sprechwelt</title>
+<meta name="claude:search" content="Ein Sprechspiel für Vorschulkinder mit zehn schwebenden 3D-Inselwelten und der Spielfigur Anja, die Mundbilder zeigt. Das Kind übt ein Wort oder eine Silbe mehrmals hintereinander, während ein Turm wächst oder ein Zug länger wird; eine Begleitperson bewertet mit drei Tasten, und die Hilfe passt sich automatisch an. Dazu Silbenbögen, Mitklatschen, Hör-Detektiv und ein Protokoll für Erwachsene. Ähnlich einer Logopädie-Übungs-App.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#4fa6ee">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1038;--bg2:#151c55;--card:#1f2870;--ink:#fff8e6;--soft:#b9c0ee;--coral:#ff6b4a;--sun:#ffc93c;--mint:#3fd6b0;--sky:#5bb8ff;--paper:#fffaf0;--navy:#1c2a5c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#24307e,transparent),var(--bg);color:var(--ink);font:18px/1.45 "Baloo 2",ui-rounded,system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:20px;min-height:46px;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+h1,h2,h3{margin:0;line-height:1.05;font-weight:800}
+.wrap{max-width:1200px;margin:0 auto;padding:16px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:4px 0 10px}
+header h1{font-size:clamp(26px,5vw,44px);flex:1;text-shadow:0 3px 0 rgba(0,0,0,.3)}
+.pill{background:var(--card);padding:6px 16px;border-radius:99px;font-weight:800;font-size:22px;display:flex;gap:6px;align-items:center}
+.pill svg{width:24px;height:24px}
+.back{background:var(--card);padding:0 18px;font-weight:700}
+</style>
+<div class="wrap">
+<header>
+  <button class="back hide" id="backBtn">← Karte</button>
+  <h1 id="title">Sprechwelt</h1>
+  <div class="pill" aria-label="Sterne gesamt"><svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.1l1.5-7L2 9.3l7-.8z" fill="#fff" stroke="#e0a419" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="starCount">0</span></div>
+</header>
+
+<style>
+.hero{position:relative;border-radius:34px;overflow:hidden;margin:4px 0 22px;min-height:clamp(250px,40vw,420px);display:grid;align-items:end}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:scale(1.06) translateY(-8px)}}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(8,12,45,.88))}
+.intro{position:relative;z-index:1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:end;padding:14px 18px}
+.guidewrap{position:relative;display:grid;justify-items:center}
+.guidewrap .kid{filter:drop-shadow(0 14px 16px rgba(0,0,0,.45));transform-origin:50% 100%}
+.guidewrap.talking .kid{animation:talk .5s ease-in-out infinite alternate}
+@keyframes talk{to{transform:rotate(-1.5deg) translateY(-3px)}}
+.mpop{position:absolute;top:4%;right:-34%;width:clamp(62px,9vw,84px);height:auto;background:radial-gradient(circle,#ffe0c7,#f0b48e);border:4px solid #fff;border-radius:50%;box-shadow:0 6px 14px rgba(0,0,0,.35);opacity:0;transform:scale(.6);transition:.2s;z-index:2}
+.guidewrap.talking .mpop{opacity:1;transform:none}
+.intro .kid{height:clamp(190px,26vw,290px);width:auto}
+.bubble{background:var(--paper);color:var(--navy);border-radius:24px;padding:14px 20px;font-size:clamp(18px,2.5vw,23px);font-weight:700;position:relative;margin-bottom:18px}
+.mixb{background:var(--sun);color:#3a2a00;font-weight:800;padding:0 20px;margin-bottom:18px}
+.worlds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:18px}
+.world{background:linear-gradient(#1c2466,#141a50);border-radius:30px;padding:10px 14px 16px;text-align:center;position:relative;border:2px solid #2b3584}
+.world.cur{border-color:var(--sun);box-shadow:0 0 0 4px rgba(255,201,60,.25),0 0 40px rgba(255,201,60,.22)}
+.wimg{width:100%;max-width:250px;display:block;margin:-4px auto -8px;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 18px 22px rgba(0,0,0,.5));transition:transform .3s}
+.world:not(.locked):hover .wimg{transform:translateY(-6px) scale(1.03)}
+.world.locked .wimg{filter:grayscale(1) brightness(.5)}
+.world h2{font-size:25px;margin-top:2px}
+.world p{margin:0 0 10px;color:var(--soft);font-size:15px}
+.tag{position:absolute;z-index:2;top:12px;left:14px;background:var(--coral);color:#fff;font-size:12px;font-weight:800;padding:2px 10px;border-radius:99px}
+.stage-tag{background:#2c3690;color:var(--soft)}
+.lv{display:flex;gap:8px;justify-content:center}
+.lv button{background:#2c3690;padding:4px 10px;font-size:15px;font-weight:700;line-height:1.1;display:grid;min-width:74px}
+.lv button.ok{background:var(--mint);color:#0d3b30}
+.lv button.open:not(.ok){background:var(--sun);color:#3a2a00;animation:glow 1.6s infinite alternate}
+@keyframes glow{to{box-shadow:0 0 18px rgba(255,201,60,.8)}}
+.lock{position:absolute;top:12px;right:16px;width:26px;height:26px}
+.adultb{margin:26px 0 6px;background:transparent;border:2px dashed #4a55a8;color:var(--soft);padding:0 18px;font-size:16px}
+@media(max-width:640px){.intro{grid-template-columns:auto minmax(0,1fr)}.mixb{grid-column:1/-1}}
+</style>
+<section id="map">
+  <div class="hero">
+    <img src="img/hero.jpg" alt="Eine schwebende Insel mit Wald, Häusern und Wasserfällen">
+    <div class="intro">
+      <div class="guidewrap"><img class="kid" src="img/guide.png" alt="Anja, die Spielführerin"><svg class="mpop" viewBox="-30 -24 60 48" aria-hidden="true"><g class="mouth"></g></svg></div>
+      <div class="bubble" id="mapSay">Hallo! Ich bin Anja. Komm, wir reisen zusammen durch die Welten!</div>
+      
+    </div>
+  </div>
+  <div class="tools">
+    <button class="tool" id="abcBtn"><img src="img/e/1f524.webp" alt="" onerror="this.remove()">Anlaut-Tabelle</button>
+    <button class="tool hide" id="mixBtn"><img src="img/e/1f3b2.webp" alt="" onerror="this.remove()">Mix-Runde</button>
+  </div>
+  <section class="reward" aria-label="Meine Insel und Sammlung">
+    <div class="isle" id="isle"><img src="img/world-tropical.png" alt="Deine eigene Insel"></div>
+    <div class="rpanel">
+      <h2>Meine Insel</h2>
+      <div class="stats">
+        <div><img src="img/e/2b50.webp" alt=""><b id="stStars">0</b><span>Sterne</span></div>
+        <div><img src="img/e/1f33b.webp" alt=""><b id="stStick">0</b><span>Sticker</span></div>
+        <div><img src="img/e/1f48e.webp" alt=""><b id="stFound">0</b><span>Schätze</span></div>
+      </div>
+      <div class="next" id="nextSticker"></div>
+      <div class="today" id="today"></div>
+      <div class="album" id="album"></div>
+    </div>
+  </section>
+  <h2 class="wtitle">Die Welten</h2>
+  <div class="worlds" id="worlds"></div>
+  <button class="adultb" id="adultOpen">Für Erwachsene (gedrückt halten)</button>
+</section>
+
+<style>
+#play{border-radius:34px;padding:clamp(12px,2.2vw,22px);background:var(--wbg,#1d2a6e)}
+.ptop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.ptop img{width:70px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}
+.ptop h2{font-size:clamp(20px,3vw,28px);flex:1}
+.ptop .sub{display:block;font-size:15px;font-weight:600;color:rgba(255,255,255,.8)}
+.stage{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.6fr);gap:16px;align-items:start}
+.side{display:grid;justify-items:center;gap:8px;position:relative}
+.island{width:min(270px,100%);margin-bottom:-215px;filter:drop-shadow(0 20px 24px rgba(0,0,0,.45));animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.side .guidewrap{position:relative;z-index:1}
+.side .kid{height:clamp(280px,32vw,380px);width:auto}
+.side .bubble{margin:0}
+.side .bubble::before{content:"";position:absolute;left:50%;top:-12px;border:12px solid transparent;border-bottom-color:var(--paper);border-top:0}
+.kid.hop{animation:hop .55s}
+@keyframes hop{40%{transform:translateY(-20px) rotate(-3deg)}}
+.task{background:rgba(255,255,255,.95);color:var(--navy);border-radius:30px;padding:clamp(14px,2.6vw,24px);display:grid;justify-items:center;gap:10px;text-align:center}
+.phase{font-size:15px;font-weight:800;color:#6a6f90;display:flex;gap:8px;align-items:center}
+.phase b{background:var(--navy);color:#fff;border-radius:99px;padding:1px 12px}
+.pic{font-size:clamp(70px,13vw,110px);line-height:1}
+.sylpic{display:flex;gap:10px}
+.sylpic span{background:linear-gradient(#fff,#e9edff);border-radius:22px;padding:6px 18px;font-size:clamp(44px,9vw,74px);font-weight:800;box-shadow:0 8px 0 #c9cfee;color:var(--navy)}
+.word{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:2px 6px}
+.word span{font-size:clamp(34px,6.5vw,54px);font-weight:800;line-height:1.05;padding:0 4px;border-radius:12px;transition:.15s}
+.word span.st{font-size:clamp(42px,8vw,66px)}
+.word span.on{background:var(--sun)}
+.arcs{width:min(520px,100%);height:44px}
+.arcs path{fill:none;stroke:#c3c9ea;stroke-width:5;stroke-linecap:round}
+.arcs path.on{stroke:var(--coral)}
+.arcs circle{fill:var(--coral);transition:cx .2s linear,cy .2s linear}
+.claps{display:flex;gap:10px;justify-content:center}
+.clap{width:54px;height:54px;border-radius:50%;background:#eef1ff;border:4px solid #c3c9ea;min-height:0;font-weight:800;color:#8a90b8}
+.clap.on{background:var(--coral);border-color:var(--coral);color:#fff;transform:scale(1.12)}
+.var{background:#fff1c9;border:3px dashed var(--sun);border-radius:18px;padding:6px 16px;font-weight:800;font-size:20px;color:#6a4b00}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.b{padding:0 18px;font-weight:800;font-size:18px;min-height:52px;display:inline-flex;align-items:center;gap:8px}
+.b svg{width:22px;height:22px}
+.bl{background:#e7ecff;color:var(--navy)}
+.bl.on{background:var(--navy);color:#fff}
+.go{background:var(--mint);color:#0d3b30}
+.yel{background:var(--sun);color:#3a2a00}
+.mic{width:clamp(104px,20vw,128px);height:clamp(104px,20vw,128px);border-radius:50%;background:var(--coral);color:#fff;font-size:18px;font-weight:800;display:grid;place-items:center;align-content:center;box-shadow:0 8px 0 #c94327;line-height:1.1}
+.mic svg{width:44px;height:44px}
+.mic.live{background:#ff3d6e;animation:pulse 1.1s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,61,110,.6)}100%{box-shadow:0 0 0 26px rgba(255,61,110,0)}}
+.live-t{min-height:24px;color:#5a628a;font-size:16px}
+.countdown{display:flex;gap:8px}
+.countdown i{width:18px;height:18px;border-radius:50%;background:#d6dbf3}
+.countdown i.on{background:var(--coral)}
+@media(max-width:760px){.stage{grid-template-columns:1fr}.island{display:none}.side{grid-template-columns:auto minmax(0,1fr);align-items:center}.side .kid{height:190px}.mpop{right:-40%}.side .bubble::before{display:none}}
+</style>
+<section id="play" class="hide">
+  <div class="ptop"><img id="pWorld" alt=""><h2 id="pTitle"></h2></div>
+  <div class="stage">
+    <div class="side">
+      <img id="pIsland" class="island" alt="">
+      <div class="guidewrap"><img class="kid" src="img/guide.png" alt="Anja, die Spielführerin"><svg class="mpop" viewBox="-30 -24 60 48" aria-hidden="true"><g class="mouth"></g></svg></div>
+      <div class="bubble" id="say"></div>
+    </div>
+    <div>
+      <div class="task" id="task"></div>
+      <div id="progress"></div>
+    </div>
+  </div>
+  <div id="adultBar"></div>
+  <div id="cueBox"></div>
+</section>
+
+<style>
+/* Fortschritts-Visuals: Turm, Zug, Steine */
+.prog{margin-top:14px;background:rgba(255,255,255,.12);border-radius:26px;padding:14px;display:flex;align-items:flex-end;justify-content:center;gap:6px;min-height:120px;overflow:hidden}
+.tower{display:flex;flex-direction:column-reverse;align-items:center;gap:3px}
+.tower i{width:96px;height:18px;border-radius:7px;background:rgba(255,255,255,.18);border:2px dashed rgba(255,255,255,.35)}
+.tower i.f{border:0;box-shadow:inset 0 -5px 0 rgba(0,0,0,.18);animation:drop .45s}
+.tower i.flag{width:0;height:0;background:none;border:0}
+@keyframes drop{from{transform:translateY(-60px);opacity:0}}
+.train{display:flex;align-items:flex-end;gap:5px}
+.train i{width:54px;height:40px;border-radius:10px 10px 6px 6px;background:rgba(255,255,255,.18);border:2px dashed rgba(255,255,255,.35);position:relative}
+.train i.f{border:0;animation:roll .5s}
+.train i.f::after{content:"";position:absolute;bottom:-9px;left:7px;width:14px;height:14px;border-radius:50%;background:#1c2a5c;box-shadow:26px 0 0 #1c2a5c}
+.train .loco{width:66px;height:54px;background:#2f5bd8;border:0;border-radius:12px 12px 6px 6px}
+@keyframes roll{from{transform:translateX(-40px);opacity:0}}
+.stones{display:flex;align-items:flex-end;gap:8px}
+.stones i{width:48px;height:26px;border-radius:50%;background:#9aa0b4;box-shadow:inset 0 -6px 0 #7a8094;position:relative}
+.stones i.f{background:var(--sun);box-shadow:inset 0 -6px 0 #d9a300}
+.stones i.cur::before{content:"";position:absolute;bottom:22px;left:9px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe0c7,#e9a77d);box-shadow:0 -10px 0 -4px #20c6a8;animation:hop .5s}
+.progtxt{text-align:center;color:#fff;font-weight:700;font-size:16px;margin-top:6px}
+</style>
+
+<style>
+.abar{margin-top:14px;background:#0f153f;border:2px solid #2b3584;border-radius:24px;padding:12px 14px;display:grid;gap:10px}
+.abar .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px;color:var(--soft)}
+.abar .top b{color:var(--ink)}
+.hl{display:flex;gap:4px}
+.hl i{width:14px;height:14px;border-radius:4px;background:#2b3584}
+.hl i.on{background:var(--sun)}
+.instr{font-size:16px;color:var(--ink);background:#1a2266;border-radius:14px;padding:8px 12px}
+.rate3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rate3 button{min-height:58px;font-weight:800;font-size:18px;display:grid;line-height:1.1;padding:6px}
+.rate3 small{font-size:12.5px;font-weight:600;opacity:.85}
+.rg{background:#2fbf71;color:#05301b}.ry{background:var(--sun);color:#3a2a00}.rb{background:#5b8cff;color:#0b1a4a}
+.rate3 button.sug{outline:4px solid #fff;outline-offset:2px;animation:glow 1s infinite alternate}
+.tiny{display:flex;gap:8px;flex-wrap:wrap}
+.tiny button{background:#2c3690;font-size:14px;min-height:38px;padding:0 12px}
+.cues{margin-top:12px;background:var(--paper);color:var(--navy);border-radius:24px;padding:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:12px}
+.cue{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:start;background:#fff;border-radius:18px;padding:10px;box-shadow:0 2px 0 #e3e6f3}
+.cue svg{width:96px;height:78px;background:radial-gradient(circle,#ffd9b8,#f1b48c);border-radius:16px}
+.cue h3{font-size:22px}
+.cue p{margin:2px 0;font-size:14.5px;line-height:1.35}
+.cue .g{color:#8a6a00}
+</style>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(6,9,35,.72);display:grid;place-items:center;z-index:10;padding:16px}
+.ovc{background:var(--paper);color:var(--navy);border-radius:34px;padding:24px;max-width:540px;width:100%;text-align:center;display:grid;gap:12px;justify-items:center;animation:in .35s;max-height:92vh;overflow:auto}
+@keyframes in{from{transform:scale(.8);opacity:0}}
+.ovc h2{font-size:clamp(26px,5.5vw,38px)}
+.bigstars{display:flex;gap:6px}
+.bigstars svg{width:clamp(60px,15vw,80px)}
+.bigstars svg.f{animation:star .5s both}
+.bigstars svg:nth-child(2).f{animation-delay:.25s}.bigstars svg:nth-child(3).f{animation-delay:.5s}
+@keyframes star{0%{transform:scale(0) rotate(-90deg)}70%{transform:scale(1.25)}}
+.endimg{width:190px;filter:drop-shadow(0 12px 16px rgba(0,0,0,.35));animation:bob 3s ease-in-out infinite}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;width:100%}
+.opt{background:#eef2ff;padding:12px;display:grid;justify-items:center;font-size:19px;font-weight:700;min-height:120px;border:4px solid transparent;color:var(--navy)}
+.opt .pic{font-size:54px}
+.opt.right{border-color:var(--mint);background:#d9fff3}
+.opt.wrong{opacity:.4}
+.note{font-size:15px;color:var(--soft)}
+</style>
+<div class="ov hide" id="ov"><div class="ovc" id="ovc"></div></div>
+
+<style>
+#adult{background:var(--bg2);border-radius:30px;padding:22px;font-size:17px}
+#adult h2{font-size:30px;margin-bottom:6px}
+#adult h3{margin:22px 0 8px;font-size:21px}
+#adult p,#adult li{max-width:74ch}
+.ar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.ar input[type=range]{width:220px;accent-color:var(--coral);height:44px}
+.ar select,.ar input[type=text]{font:inherit;font-size:16px;padding:8px 12px;border-radius:14px;min-height:44px;background:#fff;color:var(--navy);border:0}
+.ar input[type=checkbox]{width:24px;height:24px;accent-color:var(--mint)}
+.status{padding:10px 14px;border-radius:16px;background:#2b3584}
+.ladder{display:grid;gap:6px}
+.ladder div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;background:#1f2870;border-radius:12px;padding:8px 12px;font-size:15.5px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{padding:6px 8px;border-bottom:1px solid #2f3a8c;text-align:left;vertical-align:top}
+.small{background:#2c3690;padding:0 14px;font-size:16px}
+.danger{background:transparent;border:2px solid var(--coral);color:var(--coral);padding:0 16px;font-size:16px}
+</style>
+<style>
+.ei{display:block;width:clamp(120px,22vw,180px);height:auto;filter:drop-shadow(0 10px 12px rgba(20,30,80,.25))}
+.opt .ei{width:84px}.ei.sm{width:64px}
+.multi{display:flex;gap:4px}.multi .ei{width:clamp(70px,12vw,100px)}
+.stack{display:grid;justify-items:center;gap:0}.stack .ei{width:clamp(70px,12vw,96px)}.stack .ei+.ei{margin-top:-14px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 18px}
+.tool{background:var(--card);padding:6px 18px 6px 8px;font-weight:800;display:flex;align-items:center;gap:8px;min-height:56px}
+.tool img{width:42px;height:42px}
+.today{margin-left:auto;background:var(--card);border-radius:99px;padding:6px 16px;font-weight:700;font-size:16px;display:flex;gap:8px;align-items:center}
+.today i{width:16px;height:16px;border-radius:50%;background:#2b3584;display:inline-block}.today i.on{background:var(--mint)}
+.story{background:rgba(255,255,255,.14);border-radius:16px;padding:6px 12px;font-size:15px;color:#fff;margin-top:6px}
+.rocket{display:grid;grid-template-columns:auto auto;gap:14px;align-items:end}
+.lamps{display:flex;flex-direction:column-reverse;gap:6px}
+.lamps i{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.2)}
+.lamps i.f{background:var(--sun);box-shadow:0 0 12px var(--sun)}
+.rocket img{width:90px;transition:transform 1.2s cubic-bezier(.5,0,.8,.4)}
+.rocket.go img{transform:translateY(-260px) rotate(-8deg)}
+.reveal{display:grid;gap:3px;width:min(320px,100%);aspect-ratio:1;background-size:cover;background-position:center;border-radius:18px;overflow:hidden}
+.reveal i{background:#3b4596;transition:opacity .5s}.reveal i.f{opacity:0}
+#abc{background:var(--bg2);border-radius:30px;padding:20px}
+.reward{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:center;background:linear-gradient(135deg,#1c2a7a,#141a50);border:2px solid #2b3584;border-radius:30px;padding:16px 20px;margin-bottom:22px}
+.rpanel h2{font-size:30px;margin-bottom:10px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stats div{background:rgba(255,255,255,.08);border-radius:18px;padding:8px;display:grid;justify-items:center}
+.stats img{width:40px}.stats b{font-size:30px;line-height:1.1}.stats span{font-size:14px;color:var(--soft)}
+.next{margin:12px 0 8px;font-weight:700;display:flex;gap:10px;align-items:center}
+.next img{width:46px;filter:grayscale(1) brightness(1.4) opacity(.5)}
+.bar2{flex:1;height:12px;border-radius:99px;background:#2b3584;overflow:hidden}.bar2 i{display:block;height:100%;background:var(--sun)}
+.reward .today{margin:0 0 10px;width:max-content;max-width:100%}
+.reward .album{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;margin:0;max-height:180px;overflow:auto}
+.reward .album div{border-radius:14px;font-size:16px}
+.wtitle{font-size:28px;margin:0 0 12px}
+@media(max-width:760px){.reward{grid-template-columns:1fr}.isle{width:min(420px,100%)}}
+.isle{position:relative;width:min(560px,100%);margin:0 auto;aspect-ratio:1}
+.isle>img{width:100%;filter:drop-shadow(0 24px 28px rgba(0,0,0,.5))}
+.isle .deco{position:absolute;width:13%;transform:translate(-50%,-90%);filter:drop-shadow(0 6px 6px rgba(0,0,0,.35));animation:drop .5s}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:16px}
+.album div{aspect-ratio:1;border-radius:20px;background:#1f2870;display:grid;place-items:center;border:2px dashed #3a4596;color:var(--soft);font-weight:800;font-size:22px}
+.album div.got{border:0;background:#2a3584}.album img{width:76%}
+.abc{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-top:14px}
+.abc button{background:var(--paper);color:var(--navy);display:grid;justify-items:center;padding:8px;border-radius:22px;min-height:150px;border:4px solid transparent}
+.abc b{font-size:38px;line-height:1}
+.abc img{width:72px}.abc span{font-size:16px;font-weight:700}
+.abc button.right{border-color:var(--mint)}.abc button.wrong{opacity:.4}
+.abctop{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.letters{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.letters button{background:#eef2ff;color:var(--navy);font-size:40px;font-weight:800;min-width:90px;min-height:90px}
+.rec{background:#ffe1ea;color:#8a1c3c}
+</style>
+
+<section id="abc" class="hide">
+  <div class="abctop"><h2 style="font-size:32px;flex:1">Anlaut-Tabelle</h2><button class="b yel" id="abcGame">Such-Spiel</button></div>
+  <p class="note" id="abcNote">Tippe auf ein Bild: Anja sagt dir, wie das Wort anfängt.</p>
+  <div class="abc" id="abcGrid"></div>
+</section>
+<section id="adult" class="hide">
+  <h2>Für Erwachsene</h2>
+  <p>So läuft jede Runde: <b>ein Wort oder eine Silbe, mehrmals hintereinander</b> (Block-Üben). Anja macht vor, das Kind spricht, Sie tippen eine der drei Tasten in der dunklen Leiste unter dem Spiel. Die Hilfe passt sich automatisch an. Spracherkennung macht nur einen Vorschlag – es zählt Ihre Taste.</p>
+  <div class="status" id="micInfo">Mikrofon wird geprüft …</div>
+
+  <h3>Die drei Tasten</h3>
+  <div class="ladder">
+    <div><b style="color:#2fbf71">Korrekt</b><span>Bewegung und Silbenfolge stimmen, ohne zusätzliche Hilfe. 2 × in Folge = eine Stufe weniger Hilfe.</span></div>
+    <div><b style="color:var(--sun)">Mit Hilfe</b><span>Stimmt, aber nur mit Mitsprechen, Geste oder Berührung. Zählt als Wiederholung, Hilfe bleibt gleich.</span></div>
+    <div><b style="color:#5b8cff">Nochmal</b><span>Bewegung noch nicht erreicht. Anja wird langsamer; 2 × in Folge = eine Stufe mehr Hilfe.</span></div>
+  </div>
+
+  <h3>Hilfe-Stufen</h3>
+  <div class="ladder" id="ladder"></div>
+
+  <h3>Einstellungen</h3>
+  <div class="ar"><label for="kname">Name des Kindes</label><input type="text" id="kname" maxlength="20" autocomplete="off"></div>
+  <div class="ar"><label for="reps">Wiederholungen pro Runde</label><input type="range" id="reps" min="5" max="10" step="1"><b id="repsLbl"></b></div>
+  <div class="ar"><label for="voice">Anjas Stimme</label><select id="voice"></select><button class="small" id="testVoice">Probehören</button></div>
+  <div class="ar"><label for="rate">Sprechtempo</label><input type="range" id="rate" min="0.7" max="1.1" step="0.05"><span id="rateLbl"></span></div>
+  <div class="ar"><label for="pause">Pause vorschlagen nach</label><select id="pause"><option value="6">6 Min.</option><option value="8">8 Min.</option><option value="10">10 Min.</option><option value="15">15 Min.</option></select></div>
+  <div class="ar"><input type="checkbox" id="solo"><label for="solo">Solo-Modus: Anja bewertet selbst über das Mikrofon (ohne Begleitperson, ungenauer)</label></div>
+  <div class="ar"><input type="checkbox" id="unlock"><label for="unlock">Alle Welten freischalten (z. B. wenn die Logopädin eine Stufe freigibt)</label></div>
+  <p class="note" id="voiceNote"></p>
+
+  <h3>Übungsstand pro Wort</h3>
+  <div style="overflow-x:auto"><table><thead><tr><th>Item</th><th>Welt</th><th>Sterne</th><th>Hilfe zuletzt</th><th>Status</th></tr></thead><tbody id="itemTable"></tbody></table></div>
+
+  <h3>Protokoll (letzte Versuche)</h3>
+  <div style="overflow-x:auto"><table><thead><tr><th>Zeit</th><th>Item</th><th>Hilfe</th><th>Bewertung</th><th>Anja hörte</th></tr></thead><tbody id="log"></tbody></table></div>
+  <div class="ar"><button class="small" id="copyLog">Protokoll kopieren (für die Logopädin)</button><span class="note" id="copyNote"></span></div>
+
+  <h3>Hinweise</h3>
+  <ul>
+    <li><b>Kurz und oft:</b> 8–10 Minuten am Tag, das sind etwa 3 Runden. Bei Müdigkeit aufhören – „Runde beenden“ ist für das Kind kein Abbruch.</li>
+    <li><b>Gegenübersitzen:</b> Das Kind soll Ihr Mundbild und das von Anja sehen. Die Mundbild-Lupe zeigt Lippen- und Zungenstellung.</li>
+    <li><b>Lautgesten:</b> Die Felder „Geste“ sind Platzhalter. Setzen Sie die Gesten so ein, wie Sie sie im TOLGS-Kurs oder bei der Logopädin gelernt haben.</li>
+    <li><b>Reihenfolge:</b> Welten 1–6 folgen den Silbenstufen; der Satzgarten übt Grammatik (Mehrzahl, auf/unter). Die Welten mit dem roten Schild (Anfangslaute, Pf/Z, Sch, Sätze) sind die aktuellen Therapie-Schwerpunkte – mit der Logopädin abstimmen, wann sie dran sind.</li>
+    <li class="note">Eigene Aufnahme anhören („Aufnehmen“) gibt es in der GitHub-Version; in Claude erlaubt der Browser keine Tonaufnahme. Aufnahmen bleiben nur bis zum Neuladen im Gerät und werden nirgends hochgeladen. Gespeichert werden nur Bewertungen und erkannte Wörter, auf diesem Gerät.</li>
+    <li class="note">Bilder: 3D-Icons aus „Fluent Emoji“ von Microsoft (MIT-Lizenz).</li>
+  </ul>
+  <div class="ar"><button class="danger" id="resetAll">Fortschritt zurücksetzen</button><span class="note" id="resetNote"></span></div>
+</section>
+<style>
+/* ============ Designsystem „Sprechwelt“ ============
+ Farben: Türkis #55BFD1 · Königsblau #397DEB · Sonnengelb #FFD447 · Korallorange #FF925E
+ Grün #75CC83 · Lila #B38AE8 · Cremeweiß #FFF4DC · Textblau #34466C
+ Level 1 Gelb (Entdecken) · Level 2 Grün (Üben) · Level 3 Türkis (Abenteuer) · Lila = Spezial · Gold/Orange = Belohnung
+ Abstände 8er-Raster · Radien 16/24/32 · Schatten weich, Knöpfe mit Unterkante (3D) */
+:root{--tq:#55BFD1;--kb:#397DEB;--sg:#FFD447;--ko:#FF925E;--gr:#75CC83;--li:#B38AE8;--cr:#FFF4DC;--tx:#34466C;
+ --ink:#34466C;--soft:#5d6f94;--paper:#FFF4DC;--navy:#34466C;--sun:#FFD447;--coral:#FF925E;--mint:#75CC83;--sky:#55BFD1;--card:#fff;
+ --sh1:0 4px 10px rgba(36,64,120,.16);--sh2:0 12px 28px rgba(36,64,120,.22);--r1:16px;--r2:24px;--r3:32px}
+html{background:linear-gradient(180deg,#4fa6ee 0%,#6cc3f2 30%,#a8def6 65%,#d6f1fb 100%);min-height:100%}
+body{background:transparent;color:var(--tx)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(ellipse 160px 46px at 12% 14%,rgba(255,255,255,.75),transparent 70%),
+ radial-gradient(ellipse 220px 60px at 82% 9%,rgba(255,255,255,.6),transparent 70%),
+ radial-gradient(ellipse 180px 50px at 64% 38%,rgba(255,255,255,.35),transparent 70%),
+ radial-gradient(ellipse 240px 70px at 20% 62%,rgba(255,255,255,.35),transparent 70%)}
+h1,h2,h3{color:var(--tx)}
+/* Knopf-Grundform: groß, rund, mit 3D-Unterkante und Druck-Rückmeldung */
+button{transition:transform .12s ease,box-shadow .12s ease,filter .12s}
+button:active:not(:disabled){transform:translateY(3px)}
+button:focus-visible{outline:4px solid #fff;box-shadow:0 0 0 8px var(--kb)}
+/* Kopfzeile */
+header h1{color:#fff;font-size:clamp(22px,5.5vw,48px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:6px;text-shadow:0 3px 0 #2b63c9,0 6px 14px rgba(20,50,120,.35)}
+.pill{background:linear-gradient(#ffe27a,#ffc62e);color:#6b4a00;box-shadow:0 4px 0 #e0a419,var(--sh1)}
+.back{background:linear-gradient(#fff,#eef6ff);color:var(--tx);box-shadow:0 4px 0 #b9cde8,var(--sh1);font-weight:800;min-height:52px}
+/* Startbild */
+.hero{border:6px solid #fff;box-shadow:var(--sh2);border-radius:36px}
+.hero::after{background:linear-gradient(transparent 45%,rgba(30,70,140,.55))}
+.bubble{background:var(--cr);color:var(--tx);border:3px solid #fff;box-shadow:var(--sh1)}
+.guidewrap .kid{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 14px 14px rgba(20,40,90,.35))}
+.mpop{border-color:#fff;box-shadow:var(--sh2)}
+/* Werkzeuge (Lila = Spezialbereich) */
+.tool{background:linear-gradient(#cfaef5,#a97ce6);color:#fff;box-shadow:0 5px 0 #8a5fcc,var(--sh1);border-radius:22px;padding:8px 20px 8px 10px;min-height:64px;font-size:19px;text-shadow:0 1px 0 rgba(80,40,140,.4)}
+.tool img{width:46px;height:46px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.2))}
+/* Belohnungsbereich (Gold/Orange) */
+.reward{background:linear-gradient(160deg,#fff8e6,#ffefc7);border:4px solid #fff;box-shadow:var(--sh2);border-radius:var(--r3)}
+.rpanel h2{color:#b8621f;font-size:clamp(26px,4vw,34px)}
+.stats div{background:#fff;box-shadow:var(--sh1);border-radius:20px}
+.stats div:nth-child(1){background:linear-gradient(#fff6cf,#ffe58a)}
+.stats div:nth-child(2){background:linear-gradient(#ffe7d8,#ffc4a2)}
+.stats div:nth-child(3){background:linear-gradient(#efe3ff,#d9c3fa)}
+.stats b{color:var(--tx)}.stats span{color:#6a5a3a;font-weight:700}
+.next{color:var(--tx)}
+.today{background:#fff;color:var(--tx);box-shadow:var(--sh1)}
+.today i{background:#e3e9f5}.today i.on{background:var(--gr)}
+.reward .album div{background:#fff7e3;border:2px dashed #e9c98a;color:#c9a35a}
+.reward .album div.got{background:linear-gradient(#fff,#ffeec4);border:2px solid #ffd447}
+.isle>img{filter:drop-shadow(0 22px 22px rgba(40,70,130,.35))}
+/* Welten */
+.wtitle{color:#fff;text-shadow:0 3px 0 #2b63c9;font-size:clamp(26px,4.5vw,34px)}
+.world{background:linear-gradient(180deg,var(--wc,#75CC83) 0%,color-mix(in srgb,var(--wc,#75CC83) 35%,#fff) 46%,#fff 70%);border:4px solid #fff;box-shadow:var(--sh2);border-radius:var(--r3);padding:12px 14px 18px}
+.world h2{color:var(--tx);font-size:27px}.world p{color:var(--soft);font-weight:600}
+.world.cur{border-color:var(--sg);box-shadow:0 0 0 5px rgba(255,212,71,.55),var(--sh2);animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-5px)}}
+.world.locked{background:linear-gradient(180deg,#c9d6ea,#eef3fa 60%,#fff)}
+.world.locked .wimg{filter:grayscale(.85) brightness(1.1) opacity(.7)}
+.wimg{filter:drop-shadow(0 16px 16px rgba(30,60,120,.35))}
+.tag{background:linear-gradient(#ffb48a,#ff8a52);color:#fff;box-shadow:0 3px 0 #e06a35;font-size:12.5px;padding:3px 12px}
+.stage-tag{background:linear-gradient(#7fd7e6,#45b0c4);color:#fff;box-shadow:0 3px 0 #2f93a7}
+.lock{background:#fff;border-radius:50%;padding:4px;width:34px;height:34px;box-shadow:var(--sh1)}
+.lock rect,.lock path{fill:#8aa0c4;stroke:#8aa0c4}
+/* Level-Knöpfe: Farbe + Symbol (Punkte = Levelnummer) */
+.lv{gap:10px}
+.lv button{min-width:0;flex:1;max-width:96px;min-height:72px;border-radius:20px;display:grid;justify-items:center;align-content:center;gap:2px;padding:6px 4px;font-size:14px;color:var(--tx);background:#e9eef7;box-shadow:0 4px 0 #c5cfe0}
+.lv .dots{display:flex;gap:3px}.lv .dots i{width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.75}
+.lv .ic{width:26px;height:26px}
+.lv button.l1{background:linear-gradient(#ffe57e,#ffcf2e);box-shadow:0 5px 0 #e0a919;color:#6b4a00}
+.lv button.l2{background:linear-gradient(#9fe0a9,#5fbf6f);box-shadow:0 5px 0 #3f9a50;color:#0f4020}
+.lv button.l3{background:linear-gradient(#8fdcea,#3fb0c6);box-shadow:0 5px 0 #2a8ea3;color:#08384a}
+.lv button.ok{filter:saturate(.9)}
+.lv button.open:not(.ok){animation:pulse2 1.6s infinite}
+@keyframes pulse2{50%{box-shadow:0 5px 0 rgba(0,0,0,.15),0 0 0 7px rgba(255,255,255,.75)}}
+.lv button:disabled{background:#e9eef7;box-shadow:0 4px 0 #c5cfe0;color:#8a9ab8;opacity:1}
+/* Spielbildschirm */
+#play{border:5px solid #fff;box-shadow:var(--sh2)}
+.ptop h2{color:#fff;text-shadow:0 2px 0 rgba(20,50,120,.4)}
+.ptop .sub{color:#fff}
+.task{background:linear-gradient(#fffdf6,var(--cr));border:4px solid #fff;box-shadow:var(--sh2);color:var(--tx)}
+.phase{color:var(--soft)}.phase b{background:var(--kb);box-shadow:0 3px 0 #2457b8}
+.word{color:var(--tx)}
+.word.sylw{gap:10px}
+.word.sylw span{background:linear-gradient(#fff,#e9f3ff);border-radius:22px;padding:6px 20px;font-size:clamp(46px,10vw,78px);box-shadow:0 6px 0 #c4d6ef,var(--sh1)}
+.word.sylw span.on{background:linear-gradient(#fff3b3,#ffd447);box-shadow:0 6px 0 #e0a919}
+.word span.on{background:var(--sg)}
+.arcs path{stroke:#c9d8ef}.arcs path.on,.arcs circle{stroke:var(--ko)}.arcs circle{fill:var(--ko)}
+.b{border-radius:20px;min-height:56px;font-size:18px}
+.bl{background:linear-gradient(#fff,#e6f0ff);color:var(--tx);box-shadow:0 4px 0 #bcd0ec}
+.bl.on{background:linear-gradient(#5d97f0,#397DEB);color:#fff;box-shadow:0 4px 0 #2457b8}
+.go{background:linear-gradient(#9fe0a9,#5fbf6f);color:#0f4020;box-shadow:0 5px 0 #3f9a50}
+.yel{background:linear-gradient(#ffe57e,#ffcf2e);color:#6b4a00;box-shadow:0 5px 0 #e0a919}
+.rec{background:linear-gradient(#ffd9e6,#ffb3cb);color:#8a1c3c;box-shadow:0 4px 0 #e690ab}
+.mic{background:radial-gradient(circle at 35% 30%,#ffb08a,#ff7a45);box-shadow:0 8px 0 #d9572a,0 14px 24px rgba(255,120,70,.4)}
+.mic.live{background:radial-gradient(circle at 35% 30%,#ff8fb0,#ff4f80)}
+.clap{background:#fff;border-color:#c9d8ef;color:var(--soft);box-shadow:0 3px 0 #c9d8ef}
+.clap.on{background:var(--ko);border-color:var(--ko)}
+.var{background:#f3eaff;border-color:var(--li);color:#5e3a96}
+.countdown i{background:#dfe7f5}.countdown i.on{background:var(--ko)}
+.prog{background:rgba(255,255,255,.55);border:3px solid rgba(255,255,255,.85);box-shadow:var(--sh1)}
+.progtxt{color:#fff;text-shadow:0 2px 0 rgba(20,50,120,.35);font-size:17px}
+.tower i,.train i{background:rgba(255,255,255,.6);border-color:rgba(52,70,108,.25)}
+.train i{width:clamp(22px,6.4vw,54px);height:clamp(22px,5vw,40px)}
+.train .loco{width:clamp(30px,8vw,66px);height:clamp(30px,6.5vw,54px);background:linear-gradient(#5d97f0,#397DEB)}
+.stones i{background:#c9d4e6;box-shadow:inset 0 -6px 0 #a9b6cc}
+.lamps i{background:rgba(52,70,108,.18)}
+.reveal i{background:linear-gradient(#b8a0f0,#8f6fd8)}
+/* Begleitperson-Leiste: ruhig, hell, gut lesbar */
+.abar{background:#fff;border:3px solid #dce6f5;box-shadow:var(--sh1);color:var(--tx)}
+.abar .top{color:var(--soft)}.abar .top b{color:var(--tx)}
+.hl i{background:#e3e9f5}.hl i.on{background:var(--sg)}
+.instr{background:#f1f6ff;color:var(--tx)}
+.rg{background:linear-gradient(#9fe0a9,#5fbf6f);color:#0f4020;box-shadow:0 5px 0 #3f9a50}
+.ry{background:linear-gradient(#ffe57e,#ffcf2e);color:#6b4a00;box-shadow:0 5px 0 #e0a919}
+.rb{background:linear-gradient(#8fb8ff,#5b8cff);color:#0b1a4a;box-shadow:0 5px 0 #3d6cd6}
+.tiny button{background:#eef3fb;color:var(--tx);box-shadow:0 3px 0 #cdd8ea}
+.cues{background:var(--cr);border:3px solid #fff;box-shadow:var(--sh1)}
+.cue{box-shadow:var(--sh1)}
+/* Overlays */
+.ov{background:rgba(40,80,150,.45);backdrop-filter:blur(3px)}
+.ovc{background:linear-gradient(#fffdf6,var(--cr));border:5px solid #fff;box-shadow:0 24px 60px rgba(20,40,100,.35);color:var(--tx)}
+.opt{background:#fff;box-shadow:0 4px 0 #d3dff0,var(--sh1);border-radius:22px;color:var(--tx)}
+.opt.right{border-color:var(--gr);background:#eafbe9}
+.letters button{background:linear-gradient(#fff,#e6f0ff);box-shadow:0 5px 0 #bcd0ec;color:var(--tx)}
+/* Anlaut-Tabelle & Erwachsene */
+#abc{background:rgba(255,255,255,.35);border:4px solid #fff;box-shadow:var(--sh2)}
+#abc h2{color:#fff;text-shadow:0 3px 0 #2b63c9}
+#abc .note{color:#244a86;font-weight:600}
+.abc button{background:#fff;box-shadow:0 5px 0 #c9d8ef,var(--sh1)}
+.abc b{color:var(--kb)}
+#adult{background:#fff;color:var(--tx);border:4px solid #fff;box-shadow:var(--sh2)}
+#adult h2,#adult h3{color:var(--tx)}
+#adult .note{color:var(--soft)}
+.status{background:#eef6ff;color:var(--tx)}
+.ladder div{background:#f4f7fc;color:var(--tx)}
+td,th{border-color:#e1e8f3}
+.small{background:#eef3fb;color:var(--tx);box-shadow:0 3px 0 #cdd8ea}
+.adultb{border-color:rgba(255,255,255,.8);color:#fff;font-weight:700}
+.note{color:var(--soft)}
+@media(max-width:760px){header h1{font-size:24px}.tool{min-height:56px;font-size:17px}.lv button{min-height:66px;font-size:13px}.reward{padding:14px}}
+@media(max-width:420px){.word.sylw span{padding:4px 14px}.stats b{font-size:24px}}
+</style>
+<canvas id="conf" style="position:fixed;inset:0;pointer-events:none;z-index:20"></canvas>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const STAR=f=>`<svg viewBox="0 0 24 24" class="${f?"f":""}"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.1l1.5-7L2 9.3l7-.8z" fill="${f?"#ffc93c":"#e3e6f3"}" stroke="${f?"#e0a200":"#c9cde3"}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+const IC={
+ ear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 10v4h4l5 4V6L8 10z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
+ slow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 17h15a3 3 0 0 0 0-6c-1-4-4-6-8-6S3 9 3 13z"/><circle cx="8" cy="11" r="1.4" fill="currentColor"/></svg>',
+ mouth:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12c3-4 15-4 18 0-3 5-15 5-18 0z"/><path d="M6 12h12"/></svg>',
+ mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+ lock:'<svg class="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3" fill="#8a90c0"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#8a90c0" stroke-width="2.4" fill="none"/></svg>'
+};
+
+const ekey=e=>[...e].filter(c=>c!=="\uFE0F").map(c=>c.codePointAt(0).toString(16)).join("-");
+const EI=(e,cls="")=>`<img class="ei ${cls}" src="img/e/${ekey(e)}.webp" alt="">`;
+/* Bild: einzelnes Bild, "3×🐶" = mehrere, "auf:⚽:📦" / "unter:⚽:📦" = Lage */
+function E(e,cls=""){if(!e)return"";
+ let m=e.match(/^(\d)×(.+)$/);if(m)return`<div class="multi">${Array.from({length:+m[1]},()=>EI(m[2],cls)).join("")}</div>`;
+ m=e.match(/^(auf|unter):(.+):(.+)$/);if(m)return`<div class="stack">${m[1]==="auf"?EI(m[2],cls)+EI(m[3],cls):EI(m[3],cls)+EI(m[2],cls)}</div>`;
+ return EI(e,cls)}
+/* ================= Anja (Kind-Figur mit Mundbildern) ================= */
+const MOUTH={
+ rest:'<path d="M-14 -3Q0 12 14 -3" stroke="#a5384a" stroke-width="4.5" fill="none" stroke-linecap="round"/>',
+ closed:'<path d="M-15 0Q0 6 15 0" stroke="#a5384a" stroke-width="6" fill="none" stroke-linecap="round"/>',
+ f:'<path d="M-14 3Q0 8 14 3" stroke="#c9566a" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="-10" y="-4" width="20" height="6" rx="2" fill="#fff"/>',
+ open:'<ellipse rx="13" ry="14" fill="#5a1f2a"/><ellipse cy="8" rx="9" ry="5" fill="#ff7b8a"/><rect x="-9" y="-14" width="18" height="5" rx="2" fill="#fff"/>',
+ round:'<ellipse rx="8" ry="9" fill="#5a1f2a" stroke="#c9566a" stroke-width="5"/>',
+ wide:'<rect x="-18" y="-6" width="36" height="12" rx="6" fill="#5a1f2a"/><rect x="-15" y="-5" width="30" height="5" rx="2" fill="#fff"/><rect x="-15" y="1" width="30" height="4" rx="2" fill="#fff" opacity=".8"/>',
+ tongue:'<ellipse rx="12" ry="10" fill="#5a1f2a"/><path d="M-8 8Q0 -12 8 8Z" fill="#ff7b8a"/><rect x="-8" y="-10" width="16" height="4" rx="2" fill="#fff"/>',
+ back:'<ellipse rx="11" ry="9" fill="#5a1f2a"/><path d="M-10 6Q-2 -6 10 0L10 8Z" fill="#ff7b8a"/><rect x="-8" y="-9" width="16" height="4" rx="2" fill="#fff"/>'
+};
+const VLABEL={closed:"Lippen zu",f:"Zähne auf die Unterlippe",open:"Mund weit auf",round:"Lippen rund nach vorne",wide:"Breit lächeln",tongue:"Zungenspitze oben",back:"Zunge hinten hoch",rest:"Lächeln"};
+function kidSVG(p){return(`<defs>
+<radialGradient id="gSkin" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#ffe3c8"/><stop offset=".7" stop-color="#f3b994"/><stop offset="1" stop-color="#d98d68"/></radialGradient>
+<radialGradient id="gHood" cx="40%" cy="25%" r="85%"><stop offset="0" stop-color="#ff9e5e"/><stop offset=".75" stop-color="#ef6a2e"/><stop offset="1" stop-color="#b9461c"/></radialGradient>
+<radialGradient id="gHat" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#5ff0d4"/><stop offset=".7" stop-color="#1fc2a4"/><stop offset="1" stop-color="#11866f"/></radialGradient>
+<radialGradient id="gEye" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dfe4f2"/></radialGradient>
+<radialGradient id="gPup" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#4a3b8f"/><stop offset="1" stop-color="#14102e"/></radialGradient></defs>
+<ellipse cx="120" cy="252" rx="78" ry="7" fill="#000" opacity=".22"/>
+<path d="M34 262Q38 200 120 194Q202 200 206 262Z" fill="url(#gHood)"/>
+<path d="M78 204Q120 236 162 204" stroke="#c9531f" stroke-width="7" fill="none" stroke-linecap="round"/>
+<path d="M104 214v22M136 214v22" stroke="#fff3e6" stroke-width="4" stroke-linecap="round"/><circle cx="104" cy="238" r="4" fill="#fff3e6"/><circle cx="136" cy="238" r="4" fill="#fff3e6"/>
+<rect x="108" y="180" width="24" height="22" rx="10" fill="#e9a77d"/>
+<circle cx="52" cy="140" r="15" fill="url(#gSkin)"/><circle cx="188" cy="140" r="15" fill="url(#gSkin)"/>
+<ellipse cx="120" cy="132" rx="70" ry="66" fill="url(#gSkin)"/>
+<path d="M48 118Q50 46 120 44Q190 46 192 118Z" fill="url(#gHat)"/>
+<rect x="44" y="100" width="152" height="28" rx="14" fill="#14a88c"/>
+<path d="M56 108h128M56 118h128" stroke="#0f8a73" stroke-width="2" opacity=".6"/>
+<circle cx="120" cy="42" r="15" fill="#ffd23c"/><circle cx="115" cy="37" r="5" fill="#fff6c2" opacity=".8"/>
+<path d="M78 126q14 -8 28 -2M134 124q14 -6 28 2" stroke="#7a4a2a" stroke-width="5" fill="none" stroke-linecap="round"/>
+<ellipse cx="94" cy="148" rx="18" ry="20" fill="url(#gEye)"/><ellipse cx="146" cy="148" rx="18" ry="20" fill="url(#gEye)"/>
+<g class="pup"><circle cx="97" cy="151" r="10" fill="url(#gPup)"/><circle cx="149" cy="151" r="10" fill="url(#gPup)"/><circle cx="100" cy="147" r="3.5" fill="#fff"/><circle cx="152" cy="147" r="3.5" fill="#fff"/></g>
+<ellipse cx="120" cy="168" rx="6" ry="4.5" fill="#dd9670"/>
+<circle cx="74" cy="174" r="11" fill="#ff8a8a" opacity=".35"/><circle cx="166" cy="174" r="11" fill="#ff8a8a" opacity=".35"/>
+<g class="mouth" transform="translate(120 186)">${MOUTH.rest}</g>`).replace(/id="g(\w+)"/g,`id="${p}$1"`).replace(/url\(#g(\w+)\)/g,`url(#${p}$1)`)}
+
+function setMouth(v){document.querySelectorAll(".mpop .mouth").forEach(m=>m.innerHTML=MOUTH[v]||MOUTH.rest);document.querySelectorAll(".guidewrap").forEach(g=>g.classList.toggle("talking",v!=="rest"))}
+function kidHop(){document.querySelectorAll(".kid").forEach(p=>{p.classList.remove("hop");void p.offsetWidth;p.classList.add("hop")})}
+/* Mundbilder aus dem Text ableiten */
+function visemes(t){t=t.toLowerCase().replace(/[^a-zäöüß]/g,"");const out=[];let i=0;
+ while(i<t.length){const r=t.slice(i);let v,n=1;
+  if(r.startsWith("sch")){v="round";n=3}else if(r.startsWith("pf")){out.push("closed");v="f";n=2}else if(r.startsWith("ch")){v="back";n=2}
+  else if(r.startsWith("au")){out.push("open");v="round";n=2}else if(r.startsWith("ei")||r.startsWith("ai")){out.push("open");v="wide";n=2}else if(r.startsWith("eu")||r.startsWith("äu")){out.push("round");v="wide";n=2}else if(r.startsWith("ie")){v="wide";n=2}
+  else{const c=r[0];v="mbp".includes(c)?"closed":"fvw".includes(c)?"f":"ouöü".includes(c)?"round":"ieäy".includes(c)?"wide":c==="a"?"open":"tdnlszß".includes(c)?"tongue":"kgrhqx".includes(c)?"back":"rest"}
+  out.push(v);i+=n}
+ return out}
+let mouthTimer=null;
+function animateMouth(text,rate){clearInterval(mouthTimer);const vs=visemes(text);let i=0;const step=Math.round(150/(rate||1));
+ mouthTimer=setInterval(()=>{if(i<vs.length)setMouth(vs[i++]);else{clearInterval(mouthTimer);setMouth("rest")}},step)}
+
+/* ================= Laut-Hilfen (Cues) ================= */
+const CUE={
+ a:["open","Mund weit auf, der Kiefer fällt nach unten.","Finger vom Kinn nach unten ziehen: „Der Mund fällt auf.“"],
+ o:["round","Lippen rund wie ein Ring.","Daumen und Zeigefinger formen einen Ring vor dem Mund."],
+ u:["round","Lippen spitz nach vorne, kleine Öffnung.","Fingerspitze tippt auf die vorgestreckten Lippen."],
+ i:["wide","Breit lächeln, Zähne zeigen.","Zeigefinger an beide Mundwinkel, sanft nach außen streichen."],
+ e:["wide","Mund halb offen, leicht lächeln.","Finger an die Mundwinkel, weniger breit als bei i."],
+ au:["open","Gleiten von weit offen zu rund.","Hand zeigt die Bewegung: offen → rund."],
+ ei:["open","Gleiten von weit offen zu breit.","Hand zeigt die Bewegung: offen → breit."],
+ eu:["round","Gleiten von rund zu breit.","Hand zeigt: rund → breit."],
+ m:["closed","Lippen zu und summen.","Finger leicht an die Lippen oder Nase: „Es brummt.“"],
+ b:["closed","Lippen zu, mit Stimme öffnen.","Hand an den Hals: „Es kribbelt.“"],
+ p:["closed","Lippen fest zu, Luft ploppt heraus.","Handfläche oder Taschentuch vor den Mund: den Luftstoß spüren."],
+ n:["tongue","Zungenspitze oben hinter den Zähnen, summen.","Finger an die Nase: „Die Nase summt mit.“"],
+ d:["tongue","Zungenspitze tippt oben an, mit Stimme.","Hand an den Hals wie bei b."],
+ t:["tongue","Zungenspitze tippt oben an, ohne Stimme.","Handfläche spürt einen kleinen Luftstoß."],
+ l:["tongue","Zungenspitze oben, Luft fließt seitlich.","Einen Klecks Joghurt hinter die oberen Zähne – dort tippt die Zunge hin."],
+ g:["back","Zunge hinten hoch, mit Stimme.","Finger unter das Kinn: „Es drückt hinten.“"],
+ k:["back","Zunge hinten hoch, ohne Stimme.","Finger an den Hals: das Klicken hinten spüren."],
+ h:["open","Mund offen, warm hauchen.","Hand vor den Mund: warme Luft spüren."],
+ f:["f","Obere Zähne auf die Unterlippe, pusten.","Handfläche vor den Mund: kühler Luftstrom."],
+ w:["f","Wie f, aber mit Stimme.","Finger an die Unterlippe: Es kitzelt."],
+ s:["wide","Zähne zusammen, lächeln, Zunge bleibt drin.","Fingerspitze vor den Mund: dünner Luftstrom."],
+ z:["tongue","t und s schnell hintereinander: ts.","Erst Tipp-Gefühl (t), dann Luftstrom (s) an der Hand."],
+ sch:["round","Kussmund, Zähne zusammen, leise wie „Pssst“.","Handfläche vor den Mund: breiter, warmer Luftstrom."],
+ pf:["closed","Lippen zu, dann mit Plopp in ein f pusten.","Erst Luftstoß an der Hand (p), dann Strom (f)."],
+ r:["back","Hinten gurgeln wie beim Gurgeln.","Finger an den Hals: Es vibriert."],
+ ch:["back","Hinten hauchen wie eine fauchende Katze.","Hand vor den Mund: rauer Luftstrom."]
+};
+function keySound(s){s=s.toLowerCase().replace(/[^a-zäöüß]/g,"").replace(/ä/g,"e").replace(/ö/g,"o").replace(/ü/g,"u");
+ for(const k of["sch","pf","ch","au","ei","eu"])if(s.startsWith(k))return k;
+ const c=s[0]||"a";if(c==="ß")return"s";if(c==="v")return"f";if(c==="q")return"k";if(c==="j")return"i";if(c==="y")return"i";return CUE[c]?c:"a"}
+
+/* ================= Welten & Übungsdatenbank =================
+ Item: [Text mit Silben (- trennt, ' vor betonter Silbe), Bild oder "", Fehlerform, Fehlerart] */
+const WORLDS=[
+ {name:"Dschungel",story:'Der kleine Affe Momo hat Hunger. Wir suchen Bananen für ihn!',item:"🍌",found:'Juhu! Momo hat seine Bananen gefunden!',img:"jungle",stage:"Stufe 1 · Vokale",bg:"#2a6a3a",start:4,
+  lv:[["Laute A, O, U",[["A","🦁"],["O","😮"],["U","🦉"]]],["Laute I, E, Au",[["I","🐭"],["E","🐑"],["Au","🤕"]]],["Vokale verbinden",[["I-a","🫏"],["Au-a","🩹"],["Ei-a",""]]]]},
+ {name:"Sonnenstrand",story:'Am Strand ist eine Zaubermuschel versteckt.',item:"🐚",found:'Da ist die Zaubermuschel!',img:"beach",stage:"Stufe 2 · Silben (KV)",bg:"#1f6a8e",start:4,
+  lv:[["Lippen-Laute",[["ma",""],["ba",""],["pu",""]]],["Zungenspitze",[["na",""],["to",""],["la",""]]],["Hinten im Mund",[["ka",""],["go",""],["ku",""]]]]},
+ {name:"Zeltlager",story:'Heute Abend sitzen wir am Lagerfeuer. Dafür brauchen wir eine Laterne.',item:"🏮",found:'Die Laterne leuchtet! Jetzt ist es gemütlich.',img:"forest",stage:"Stufe 3 · Verdoppeln",bg:"#1e5a46",start:4,
+  lv:[["Lippen",[["Ma-ma","👩"],["Pa-pa","👨"],["Bo-bo",""]]],["Zungenspitze",[["La-la","🎵"],["Ta-ta","🎺"],["Nu-nu",""]]],["Hinten",[["Ku-ku","🐦"],["Ga-ga",""],["Ko-ko",""]]]]},
+ {name:"Piratenbucht",story:'Die Piraten haben einen Schatz vergraben!',item:"💰",found:'Wir haben den Piratenschatz gefunden!',img:"pirate",stage:"Stufe 4a · gleicher Laut",bg:"#174e7a",start:4,
+  lv:[["Lippen",[["Ma-mi","👩"],["Pa-pi","👨"],["Pup-pe","🪆"]]],["Zungenspitze",[["Tü-te","🛍️"],["Lol-li","🍭"],["Ni-na","👧"]]],["Hinten",[["Ka-'ka-o","☕"],["Ku-ki",""],["Gi-ga",""]]]]},
+ {name:"Wüste",story:'Das Lama Lulu hat Durst. Wir suchen die Oase!',item:"💧",found:'Lulu kann endlich trinken!',img:"desert",stage:"Stufe 4b · gleicher Vokal",bg:"#8a5a1e",start:4,
+  lv:[["vorne → vorne",[["pa-ta",""],["ma-na",""],["bo-do",""]]],["zurück nach vorne",[["La-ma","🦙"],["ta-pa",""],["no-bo",""]]],["vorne ↔ hinten",[["pa-ka",""],["to-ko",""],["ka-pa",""]]]]},
+ {name:"Eiswelt",story:'Der Pinguin hat seine Glitzer-Schneeflocke verloren.',item:"❄️",found:'Der Pinguin hat seine Schneeflocke wieder!',img:"winter",stage:"Stufe 5 · Wörter",bg:"#2a5f8f",start:3,
+  lv:[["Lippen",[["Ball","⚽"],["Boot","⛵"],["Bus","🚌"]]],["Zungenspitze",[["Na-se","👃"],["Tas-se","☕"],["Do-se","🥫"]]],["Hinten",[["Ku-li","🖊️"],["Ga-bel","🍴"],["Ki-no","🎬"]]]]},
+ {name:"Höhle",story:'Tief in der Höhle glitzert ein Kristall.',item:"💎",found:'Wir haben den Kristall gefunden!',img:"cave",stage:"Anfangslaute",focus:"an",bg:"#6a4a2a",start:3,
+  lv:[["Kurze Wörter",[["Maus","🐭","aus"],["Hund","🐶","und"],["Mond","🌙","ond"]]],["Zwei Silben",[["Son-ne","☀️","Onne"],["Wel-le","🌊","Elle"],["Ho-nig","🍯","Onig"]]],["Drei Silben",[["Ba-'na-ne","🍌","Anane"],["To-'ma-te","🍅","Omate"],["Ra-'ke-te","🚀","Akete"]]]]},
+ {name:"Wilder Westen",story:'Das Pony ist weggelaufen. Wir suchen es!',item:"🐴",found:'Da ist das Pony! Es freut sich.',img:"wildwest",stage:"Pf und Z",focus:"pfz",bg:"#8a4a1e",start:4,
+  lv:[["Am Anfang",[["Pferd","🐴","Ferd"],["Pfau","🦚","Fau"],["Zug","🚂","Sug"]]],["In der Mitte",[["Ap-fel","🍎","Affel"],["Kat-ze","🐱","Kasse"],["Ze-bra","🦓","Sebra"]]],["Lange Wörter",[["Zi-'tro-ne","🍋","Sitrone"],["Pflas-ter","🩹","Flaster"],["Pfan-ne","🍳","Fanne"]]]]},
+ {name:"Feuerberg",story:'Auf dem Feuerberg liegt ein Drachenei.',item:"🥚",found:'Das Drachenei ist gerettet!',img:"volcano",stage:"Sch",focus:"sch",bg:"#5a2a3e",start:4,
+  lv:[["Sch am Anfang",[["Schiff","🚢","Siff"],["Schuh","👟","Suh"],["Schaf","🐑","Saf"]]],["Sch in der Mitte/Ende",[["Ta-sche","👜","Tasse"],["Fisch","🐟","Fiss"],["Mu-schel","🐚","Mussel"]]],["Schn, Schl",[["Schnee","❄️","Snee"],["Schlan-ge","🐍","Slange"],["Schau-kel","🛝","Saukel"]]]]},
+ {name:"Satzgarten",img:"golf",stage:"Grammatik",focus:"gram",bg:"#3a7a3a",start:3,reps:5,story:'Im Satzgarten wachsen Wörter-Blumen. Wir pflücken einen Strauß!',item:"🌷",found:'Was für ein schöner Blumenstrauß!',
+  lv:[["Einer oder viele",[["Ein Ball, zwei Bäl-le.","2×⚽"],["Ein Hund, zwei Hun-de.","2×🐶"],["Ei-ne Kat-ze, zwei Kat-zen.","2×🐱"]]],["Auf und unter",[["Der Ball ist auf der Kis-te.","auf:⚽:📦"],["Der Ball ist un-ter der Kis-te.","unter:⚽:📦"],["Die Kat-ze ist auf dem Stuhl.","auf:🐱:🪑"]]],["Wer macht was?",[["Der Hund schläft.","🐶"],["Die Hun-de schla-fen.","3×🐶"],["Ich ha-be zwei Äp-fel.","2×🍎"]]]]},
+ {name:"Klassenzimmer",story:'Bald gehst du in die Schule! Wir packen den Schulranzen.',item:"🎒",found:'Der Schulranzen ist gepackt. Du bist bereit für die Schule!',img:"lab",stage:"Sätze für die Schule",focus:"satz",bg:"#2f4f86",start:3,
+  lv:[["Hallo sagen",[["Ich bin {name}.","🙋"],["Gu-ten Mor-gen!","👋"],["Dan-ke schön!","🙏"]]],["Um etwas bitten",[["Darf ich aufs Klo?","🚻"],["Ich brau-che Hil-fe.","🆘"],["Ich bin fer-tig!","🖐️"]]],["Erzählen",[["Darf ich mit-spie-len?","🧸"],["Ich bin fünf Jah-re alt.","🎂"],["Mein Ran-zen ist schwer.","🎒"]]]]}
+];
+const TINT=["#75CC83","#55BFD1","#8fd36b","#397DEB","#FFB86B","#8fd8ef","#d4a373","#FF925E","#ff8a7a","#75CC83","#B38AE8"];
+const FOCUSNAME={an:"Anfangslaute",pfz:"Pf und Z",sch:"Sch",satz:"Schulsätze",gram:"Grammatik"};
+const MP={sch:[[["👜","Tasche"],["☕","Tasse"]],[["🌳","Busch"],["🚌","Bus"]],[["🧣","Schal"],["🏛️","Saal"]]],
+ pfz:[[["🦶","Zeh"],["🌊","See"]],[["🍳","Pfanne"],["🚩","Fahne"]],[["🔢","Zahl"],["🏛️","Saal"]]],
+ an:[[["⚽","Ball"],["🌌","All"]],[["🐶","Hund"],["👄","Mund"]],[["🐭","Maus"],["🏠","Haus"]],[["🌹","Rose"],["👖","Hose"]]]};
+const GRAM=[[["Zeig mir: die Hunde.",["🐶","3×🐶"],1],["Zeig mir: ein Ball.",["⚽","3×⚽"],0],["Zeig mir: die Katzen.",["3×🐱","🐱"],0]],
+ [["Wo ist der Ball auf der Kiste?",["unter:⚽:📦","auf:⚽:📦"],1],["Wo ist der Ball unter der Kiste?",["unter:⚽:📦","auf:⚽:📦"],0],["Wo ist die Katze auf dem Stuhl?",["auf:🐱:🪑","unter:🐱:🪑"],0]],
+ [["Zeig mir: Die Hunde schlafen.",["🐶","3×🐶"],1],["Zeig mir: Der Apfel.",["2×🍎","🍎"],1],["Zeig mir: Die Bälle.",["3×⚽","⚽"],0]]];
+const STICKERS=["🌴","🌻","🍄","🦋","🐢","🐬","🏰","⛵","🎈","🌈","🦜","🐞","🐠","🦄","🐙","🦀","🌺","🐿️","🐝","🏡","🎡","🚂","🐘","🐸","🦭","🐳","🪁","🛶","🍓","🦖","🎁","🏆","🌙"];
+const ABC=[["A","🐒","Affe"],["B","⚽","Ball"],["D","🦕","Dino"],["E","🫏","Esel"],["F","🐟","Fisch"],["G","🍴","Gabel"],["H","🐰","Hase"],["I","🦔","Igel"],["J","🪀","Jojo"],["K","🐱","Katze"],["L","🦁","Löwe"],["M","🐭","Maus"],["N","👃","Nase"],["O","👵","Oma"],["P","🐧","Pinguin"],["Qu","🪼","Qualle"],["R","🚀","Rakete"],["S","☀️","Sonne"],["Sch","🐑","Schaf"],["T","🍅","Tomate"],["U","⌚","Uhr"],["V","🐦","Vogel"],["W","🐋","Wal"],["Z","🦓","Zebra"],["Au","🚗","Auto"],["Ei","🥚","Ei"],["Eu","🦉","Eule"]];
+const HELP=[
+ {n:"Selbstständig",kid:"Jetzt du ganz allein!",adult:"Nur das Bild. Kein Vorsprechen, keine Geste – abwarten."},
+ {n:"Teilhilfe",kid:"Schau auf meinen Mund – und jetzt du!",adult:"Anja zeigt das Mundbild stumm. Sie dürfen still das Mundbild oder die Anfangs-Geste zeigen."},
+ {n:"Verzögert",kid:"Hör zu … warte … und jetzt du!",adult:"Anja spricht vor, dann 3 Sekunden Pause. Erst nach den drei Punkten spricht das Kind."},
+ {n:"Direkt",kid:"Hör zu und sag es gleich nach!",adult:"Anja spricht vor, das Kind spricht sofort nach. Mundbild zeigen ist erlaubt."},
+ {n:"Gemeinsam",kid:"Wir sagen es zusammen!",adult:"Sprechen Sie gleichzeitig mit dem Kind (Chorsprechen), langsam, mit Mundbild und Lautgeste."},
+ {n:"Gemeinsam + Berührung",kid:"Ganz langsam zusammen – ich helfe dir!",adult:"Gemeinsam und gedehnt sprechen. Dazu den Berührungs-Anker geben (siehe Hilfen) und die Lautgeste zeigen."}
+];
+const VARIATION=["Ganz leise!","Ganz laut!","Wie ein Riese!","Wie eine Maus!","Ganz langsam!","Flüstern!","Mit Klatschen!"];
+const ANLAUT=[["M",["🐭","Maus"],[["🐟","Fisch"],["⚽","Ball"]],"Mama"],["B",["🍌","Banane"],[["🐭","Maus"],["🐱","Katze"]],"Baby"],["F",["🐟","Fisch"],[["🌙","Mond"],["🐰","Hase"]],"Feuer"],["Sch",["🐌","Schnecke"],[["🍎","Apfel"],["🐻","Bär"]],"Schule"],["A",["🍎","Apfel"],[["🐶","Hund"],["🍅","Tomate"]],"Affe"],["L",["🦁","Löwe"],[["🚗","Auto"],["🐮","Kuh"]],"Lampe"],["H",["🐰","Hase"],[["🦉","Eule"],["🐟","Fisch"]],"Haus"],["K",["🐱","Katze"],[["🐭","Maus"],["☀️","Sonne"]],"Kuh"],["T",["🍅","Tomate"],[["🐻","Bär"],["🦊","Fuchs"]],"Tiger"],["P",["🐧","Pinguin"],[["🐶","Hund"],["🦁","Löwe"]],"Papa"]];
+const REIM=[[["🐭","Maus"],["🏠","Haus"]],[["👃","Nase"],["🐰","Hase"]],[["🐮","Kuh"],["👟","Schuh"]],[["☀️","Sonne"],["🗑️","Tonne"]],[["✋","Hand"],["🏖️","Sand"]],[["👄","Mund"],["🐶","Hund"]],[["🌹","Rose"],["👖","Hose"]],[["🦵","Bein"],["🪨","Stein"]]];
+const SILBEN=[["🍌","Ba-na-ne"],["🦒","Gi-raf-fe"],["🐻","Bär"],["🚗","Au-to"],["🦋","Schmet-ter-ling"],["🍅","To-ma-te"],["🐟","Fisch"],["🐰","Ha-se"],["🍫","Scho-ko-la-de"]];
+
+/* ================= Zustand ================= */
+const DEF={name:"",reps:8,rate:.9,voice:"rounded",solo:false,unlockAll:false,items:{},levels:{},log:[],stars:0,pauseMin:10,today:{},deco:[],found:{}};
+let S={...DEF};
+try{const s=JSON.parse(localStorage.getItem("isaSprechwelt2")||"null");if(s)S={...S,...s}}catch(e){}
+function save(){try{localStorage.setItem("isaSprechwelt2",JSON.stringify(S))}catch(e){}}
+window.claude?.hot?.snapshot?.(()=>({S}));
+const fill=t=>t.replace("{name}",S.name||"ich");
+const plain=t=>fill(t).replace(/['-]/g,"");
+const lk=(w,l)=>w+"-"+l;
+const lvDone=(w,l)=>!!S.levels[lk(w,l)];
+const isOpen=(w,l)=>S.unlockAll||(w===0&&l===0)||(l>0?lvDone(w,l-1):lvDone(w-1,2));
+
+/* ================= Stimme ================= */
+let T=null,D=null,sysVoices=[];
+const CVOICES=[["rounded","Warm (Claude)"],["airy","Hell (Claude)"],["buttery","Weich (Claude)"],["glassy","Klar (Claude)"]];
+function loadSys(){try{sysVoices=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang));const good=/premium|enhanced|natural|neural|online|anna|petra|helena|katja|vicki|marlene|google/i;sysVoices.sort((a,b)=>(good.test(b.name)?1:0)-(good.test(a.name)?1:0))}catch(e){}renderVoices()}
+function renderVoices(){const opts=(T?CVOICES:[]).concat(sysVoices.map(v=>["sys:"+v.name,v.name+" (Gerät)"]));
+ $("voice").innerHTML=opts.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join("")||"<option>Gerätestimme</option>";
+ if(opts.some(o=>o[0]===S.voice))$("voice").value=S.voice;
+ $("voiceNote").textContent=T?"Die Claude-Stimmen klingen am natürlichsten.":"Claude-Stimmen sind hier nicht verfügbar – es wird die beste deutsche Gerätestimme genutzt (auf iPad/Mac am besten „Anna (Premium)“ laden).";}
+async function speak(lines,anim){
+ if(typeof lines==="string")lines=[{text:lines}];
+ lines=lines.map(l=>({...l,text:plain(l.text)}));if(LS)return;
+ const r0=lines.at(-1).rate||1;
+ if(anim)animateMouth(lines.at(-1).text,r0*S.rate);else animateMouth(lines.map(l=>l.text).join(" "),1.3);
+ if(T&&!String(S.voice).startsWith("sys:")){
+  try{await T.speak(lines.map(l=>({text:l.text,rate:Math.max(.7,Math.min(1.5,(l.rate||1)*S.rate)),voice:S.voice,language:"de"})));return}
+  catch(e){if(e?.code==="not_granted"){T=null;renderVoices()}else if(["viewer_stopped","busy"].includes(e?.code))return}}
+ if(!window.speechSynthesis)return;
+ for(const l of lines)await new Promise(res=>{try{const u=new SpeechSynthesisUtterance(l.text);u.lang="de-DE";u.rate=Math.max(.5,(l.rate||1)*S.rate*.95);u.pitch=1.1;
+  const v=sysVoices.find(v=>"sys:"+v.name===S.voice)||sysVoices[0];if(v)u.voice=v;u.onend=res;u.onerror=res;setTimeout(res,9000);speechSynthesis.speak(u)}catch(e){res()}});
+}
+function stopSpeak(){try{T?.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}clearInterval(mouthTimer);setMouth("rest")}
+
+/* ================= Zuhören (nur Vorschlag) ================= */
+let LS=null;
+function listenStart(){stopSpeak();LS={txt:"",part:"",hard:setTimeout(listenStop,7000),quiet:null};
+ let p;try{p=D.start()}catch(e){p=Promise.reject(e)}
+ p.catch(()=>{if(LS){clearTimeout(LS.hard);clearTimeout(LS.quiet);LS=null;micUI(false)}});micUI(true)}
+function bumpQuiet(ms){if(!LS)return;clearTimeout(LS.quiet);LS.quiet=setTimeout(listenStop,ms)}
+async function listenStop(){if(!LS)return;try{await D.stop()}catch(e){}listenFinish()}
+function listenFinish(){if(!LS)return;const t=(LS.txt+" "+LS.part).trim();clearTimeout(LS.hard);clearTimeout(LS.quiet);LS=null;micUI(false);onHeard(t)}
+function micUI(on){const m=$("micBtn");if(!m)return;m.classList.toggle("live",on);m.innerHTML=on?`${IC.ear}Ich höre zu …`:`${IC.mic}Jetzt du!`;if(on&&$("liveT"))$("liveT").textContent=""}
+const norm=s=>plain(s).toLowerCase().replace(/ß/g,"ss").replace(/[^a-zäöü ]/g," ").replace(/\s+/g," ").trim();
+function koeln(s){s=s.replace(/ä/g,"a").replace(/ö/g,"o").replace(/ü/g,"u").replace(/[^a-z]/g,"");let c="";
+ for(let i=0;i<s.length;i++){const ch=s[i],p=s[i-1]||"#",n=s[i+1]||"#";let d="";
+  if("aeijouy".includes(ch))d="0";else if(ch==="h")d="";else if(ch==="b")d="1";else if(ch==="p")d=n==="h"?"3":"1";
+  else if(ch==="d"||ch==="t")d="csz".includes(n)?"8":"2";else if("fvw".includes(ch))d="3";else if("gkq".includes(ch))d="4";
+  else if(ch==="c")d=i===0?("ahkloqrux".includes(n)?"4":"8"):("sz".includes(p)?"8":("ahkoqux".includes(n)?"4":"8"));
+  else if(ch==="x")d="ckq".includes(p)?"8":"48";else if(ch==="l")d="5";else if("mn".includes(ch))d="6";else if(ch==="r")d="7";else if("sz".includes(ch))d="8";c+=d}
+ let o="";for(const ch of c)if(ch!==o.slice(-1))o+=ch;return(o[0]||"")+o.slice(1).replace(/0/g,"")}
+function lev(a,b){const m=a.length,n=b.length;if(!m||!n)return Math.max(m,n);let r=Array.from({length:n+1},(_,i)=>i);
+ for(let i=1;i<=m;i++){let p=r[0];r[0]=i;for(let j=1;j<=n;j++){const t=r[j];r[j]=Math.min(r[j]+1,r[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return r[n]}
+const sim=(a,b)=>!a&&!b?1:1-lev(a,b)/Math.max(a.length,b.length);
+const both=(a,b)=>.5*sim(koeln(a),koeln(b))+.5*sim(a,b);
+function score(target,heard){const t=norm(target),h=norm(heard);if(!h)return 0;const tw=t.split(" "),hw=h.split(" ");
+ if(tw.length>1)return Math.max(tw.map(w=>Math.max(...hw.map(x=>both(w,x)))).reduce((a,b)=>a+b,0)/tw.length,both(t.replace(/ /g,""),h.replace(/ /g,"")));
+ const tt=t.replace(/ /g,""),hh=h.replace(/ /g,"");if(hh.includes(tt)&&tt.length>1)return 1;
+ const cand=[hh,...hw];return Math.max(...cand.map(c=>both(tt,c)))}
+
+/* ================= Runde (Block-Üben + Hilfe-Hierarchie) ================= */
+let G=null,R=null,view="map";
+const SKINS=["tower","rocket","train","reveal","stones"];
+function startLevel(w,l,mix){
+ G={w,l,mix:!!mix,qi:0,res:[],pre:[],t0:Date.now()};
+ if(mix){const pool=Object.entries(S.items).filter(([,v])=>v.stars>=3).map(([k,v])=>({t:k,w:v.w,e:v.e}));
+  G.queue=shuffle(pool).slice(0,5).map(p=>({it:[p.t,p.e||""],w:p.w}));
+  $("play").style.setProperty("--wbg","linear-gradient(165deg,#B38AE8,#397DEB)");$("pWorld").src="img/world-tropical.png";$("pIsland").src="img/world-tropical.png";
+  $("pTitle").innerHTML=`Mix-Runde<span class="sub">Gemischte Wiederholung – gut zum Festigen</span>`;show("play");
+  say("Mix-Runde! Wir wiederholen Wörter, die du schon kannst.");speak("Mix-Runde! Wir wiederholen Wörter, die du schon kannst.").then(()=>startRound());return}
+ const W=WORLDS[w];
+ G.queue=W.lv[l][1].map(it=>({it,w}));
+ /* Vorübungen: Hören vor Sprechen */
+ if(W.focus&&W.focus!=="satz"&&W.focus!=="gram"){
+  shuffle(W.lv[l][1].filter(x=>x[2])).forEach(x=>G.pre.push({k:"det",x,ok:Math.random()<.45}));
+  shuffle(MP[W.focus]||[]).slice(0,3).forEach(p=>G.pre.push({k:"mp",p,pick:Math.random()<.5?0:1}));}
+ if(W.focus==="gram")GRAM[l].forEach(g=>G.pre.push({k:"gram",g}));
+ G.pi=0;
+ $("play").style.setProperty("--wbg",`linear-gradient(165deg,${TINT[w]} 0%,color-mix(in srgb,${TINT[w]} 55%,#397DEB) 55%,#397DEB 100%)`);
+ $("pWorld").src=`img/world-${W.img}.png`;$("pIsland").src=`img/world-${W.img}.png`;
+ show("play");
+ const step=["",`Wir sind schon mittendrin.`,`Gleich haben wir es geschafft!`][l];
+ const hi=`${l===0?W.story:step} Level ${l+1}: ${W.lv[l][0]}.`;
+ setTitle(G.pre.length?"Hören und Zeigen":"Runde 1");say(hi);
+ speak(hi).then(()=>G.pre.length?preTask():startRound());
+}
+function preTask(){
+ if(G.pi>=G.pre.length){say("Super aufgepasst! Jetzt sprichst du.");return speak("Super aufgepasst! Jetzt sprichst du.").then(()=>startRound())}
+ const t=G.pre[G.pi];G.tries=0;$("progress").innerHTML="";$("adultBar").innerHTML="";$("cueBox").innerHTML="";
+ const head=`<div class="phase"><b>${t.k==="det"?"Hör-Detektiv":t.k==="mp"?"Genau hinhören":"Zeig es mir"} ${G.pi+1} von ${G.pre.length}</b></div>`;
+ if(t.k==="det"){t.said=t.ok?t.x[0]:t.x[2];
+  $("task").innerHTML=head+`<div class="pic">${E(t.x[1])}</div><h2 style="font-size:28px">Sagt Anja es richtig?</h2>
+  <div class="row"><button class="b bl" id="preHear">${IC.ear}Noch mal hören</button></div>
+  <div class="row"><button class="b go" style="font-size:24px;min-width:150px" data-pa="1">Richtig</button><button class="b yel" style="font-size:24px;min-width:150px" data-pa="0">Falsch</button></div>`;
+  t.q=[{text:"Hör gut zu! Sage ich das richtig?"},{text:t.said,rate:.85}];}
+ else if(t.k==="mp"){t.word=t.p[t.pick][1];t.order=shuffle([0,1]);
+  $("task").innerHTML=head+`<h2 style="font-size:28px">Was sagt Anja?</h2><div class="opts">${t.order.map(i=>`<button class="opt" data-pa="${i===t.pick?1:0}">${E(t.p[i][0])}${esc(t.p[i][1])}</button>`).join("")}</div>
+  <div class="row"><button class="b bl" id="preHear">${IC.ear}Noch mal hören</button></div>`;
+  t.q=[{text:"Hör genau hin! Welches Bild sage ich?"},{text:t.word,rate:.85}];}
+ else{const[q,opts,right]=t.g;
+  $("task").innerHTML=head+`<h2 style="font-size:28px">${esc(q)}</h2><div class="opts">${opts.map((o,i)=>`<button class="opt" data-pa="${i===right?1:0}">${E(o)}</button>`).join("")}</div>
+  <div class="row"><button class="b bl" id="preHear">${IC.ear}Noch mal hören</button></div>`;
+  t.q=[{text:q}];}
+ say(t.q[0].text);speak(t.q,true);
+}
+function preAnswer(btn,ok){
+ const t=G.pre[G.pi];G.tries++;
+ const label=t.k==="det"?"Hör-Detektiv: "+plain(t.x[0]):t.k==="mp"?"Minimalpaar: "+t.p[0][1]+"/"+t.p[1][1]:"Grammatik: "+t.g[0];
+ const right=t.k==="det"?(t.ok?"richtig gesagt":"„"+t.said+"“ statt „"+plain(t.x[0])+"“"):t.k==="mp"?t.word:"";
+ if(ok||G.tries>=2){S.log.unshift({t:Date.now(),i:label,h:"-",r:ok?(G.tries===1?"g":"y"):"b",heard:right});save()}
+ if(ok){btn.classList.add("right");kidHop();
+  const m=t.k==="det"?(t.ok?"Genau! Das war richtig.":`Super aufgepasst! Ich habe ${t.said} gesagt. Richtig heißt es: ${plain(t.x[0])}!`):pick(["Richtig!","Genau!","Super gehört!"]);
+  say(m);speak(m).then(()=>wait(300)).then(()=>{G.pi++;preTask()})}
+ else{btn.classList.add("wrong");btn.disabled=true;
+  if(G.tries>=2){const m=t.k==="det"?(t.ok?`Das war richtig: ${plain(t.x[0])}.`:`Ich habe ${t.said} gesagt. Richtig ist: ${plain(t.x[0])}.`):t.k==="mp"?`Ich habe ${t.word} gesagt. Hör mal den Unterschied!`:"Schau mal, das andere Bild war richtig.";
+   document.querySelectorAll('[data-pa="1"]').forEach(b=>b.classList.add("right"));say(m);speak(m).then(()=>wait(500)).then(()=>{G.pi++;preTask()})}
+  else{say("Hmm, hör noch mal ganz genau hin!");speak([{text:"Hmm, hör noch mal ganz genau hin!"},...t.q.slice(-1)],true)}}
+}
+function setTitle(sub){const W=WORLDS[G.w]||{};$("pTitle").innerHTML=G.mix?$("pTitle").innerHTML:`${esc(W.name)} · Level ${G.l+1}<span class="sub">${esc(W.stage)} – ${esc(sub)}</span>`}
+function say(t){$("say").textContent=fill(t)}
+function itemInfo(text){return S.items[text]||{stars:0,help:null,hard:false}}
+function startRound(){
+ const q=G.queue[G.qi];const text=q.it[0];const inf=itemInfo(text);
+ const W=G.mix?WORLDS[q.w]:WORLDS[G.w];
+ let start=inf.help!=null?Math.max(1,Math.min(5,inf.help+1)):W.start;
+ R={text,e:q.it[1]||"",err:q.it[2],N:G.mix?3:(W.reps?Math.min(W.reps,S.reps):S.reps),count:0,help:start,good:0,bad:0,last:[],phase:"intro",abruf:0,abrufOk:0,skin:SKINS[(G.qi+(G.l||0)+(G.w||0))%SKINS.length],hist:[],w:q.w,rec:null};
+ if(!G.mix)setTitle(`Runde ${G.qi+1} von ${G.queue.length}`);
+ renderRound();renderProgress();renderAdult();
+ const parts=sylParts(text);
+ say(`Unser neues Wort: ${plain(text)}. Schau genau auf meinen Mund!`);
+ (async()=>{await speak([{text:`Unser neues Wort:`},{text:text,rate:.9}],true);await wait(400);await modelPlay(.75);await wait(300);
+  R.phase="block";renderRound();renderAdult();nextRep()})();
+}
+function sylParts(t){return fill(t).split(/\s+/).map(w=>w.split("-").map(s=>({s:s.replace("'",""),st:s.startsWith("'")})));}
+function flatSyl(t){const p=sylParts(t);const out=[];p.forEach((w,i)=>{w.forEach((s,j)=>out.push({...s,wb:j===w.length-1&&i<p.length-1}))});
+ if(!out.some(x=>x.st)&&p.length===1&&out.length>1)out[0].st=true;return out}
+function renderRound(){
+ const syl=flatSyl(R.text);const box=$("task");const isSyl=!R.e;
+ const ph={intro:"Zuschauen",block:`Wiederholung ${Math.min(R.count+1,R.N)} von ${R.N}`,abruf:"Ganz allein",end:"Geschafft"}[R.phase];
+ const n=syl.length,wv=Math.min(520,n*130);
+ const arcs=syl.map((s,i)=>{const x0=8+i*(wv-16)/n,x1=8+(i+1)*(wv-16)/n-8;return`<path data-i="${i}" d="M${x0} 10Q${(x0+x1)/2} ${s.st?50:40} ${x1} 10"/>`}).join("");
+ box.innerHTML=`<div class="phase"><b>${esc(ph)}</b>${R.phase==="block"?`<span>Hilfe: ${esc(HELP[R.help].n)}</span>`:""}</div>
+ ${isSyl?"":`<div class="pic">${E(R.e)}</div>`}
+ <div class="word ${isSyl?"sylw":""}" id="tw">${syl.map((s,i)=>`<span data-i="${i}" class="${s.st&&n>1?"st":""}">${esc(s.s)}</span>${s.wb?"<span>&nbsp;</span>":""}`).join("")}</div>
+ ${n>1?`<svg class="arcs" viewBox="0 0 ${wv} 52" id="arcs">${arcs}<circle id="dot" r="7" cx="8" cy="10"/></svg>`:""}
+ ${R.var?`<div class="var">${esc(R.var)}</div>`:""}
+ <div class="row"><button class="b bl" id="hear">${IC.ear}Hören</button><button class="b bl" id="slow">${IC.slow}Langsam</button><button class="b bl ${cueOpen?"on":""}" id="cueT">${IC.mouth}Mundbild</button>${REC&&R.phase!=="intro"?`<button class="b rec" id="recBtn">${IC.mic}Aufnehmen</button>${R.rec?`<button class="b rec" id="recPlay">${IC.ear}Mich anhören</button>`:""}`:""}</div>
+ ${n>1?`<div class="claps">${syl.map((s,i)=>`<button class="clap" data-c="${i}" aria-label="Silbe ${i+1} klatschen">${i+1}</button>`).join("")}</div>`:""}
+ <div id="cdown" class="countdown hide"><i></i><i></i><i></i></div>
+ ${D&&R.phase!=="intro"?`<button class="mic" id="micBtn">${IC.mic}Jetzt du!</button><div class="live-t" id="liveT"></div>`:""}`;
+ if(cueOpen)renderCues();
+}
+/* Modell vorspielen, Silbenbogen läuft mit */
+async function modelPlay(rate){
+ const syl=flatSyl(R.text),spans=[...document.querySelectorAll("#tw span[data-i]")],arcs=[...document.querySelectorAll("#arcs path")],dot=$("dot");
+ const per=Math.max(330,520/(rate*S.rate));let i=0;
+ const mark=()=>{spans.forEach(s=>s.classList.toggle("on",+s.dataset.i===i));arcs.forEach(a=>a.classList.toggle("on",+a.dataset.i===i));
+  if(dot&&arcs.at(i)){const bb=arcs.at(i).getBBox();dot.setAttribute("cx",bb.x+bb.width/2);dot.setAttribute("cy",bb.y+bb.height)}};
+ mark();const tk=setInterval(()=>{i++;if(i<syl.length)mark();else clearInterval(tk)},per);
+ await speak([{text:R.text,rate}],true);clearInterval(tk);await wait(120);
+ spans.forEach(s=>s.classList.remove("on"));arcs.forEach(a=>a.classList.remove("on"));
+}
+async function nextRep(){
+ if(view!=="play"||!R)return;
+ if(R.phase==="block"&&R.count>=R.N){R.phase="abruf";R.help=0;renderRound();renderAdult();say("Super geübt! Jetzt ganz allein – was ist das?");await speak("Super geübt! Jetzt ganz allein. Was ist das?");return}
+ if(R.phase!=="block")return;
+ if(R.good>=1&&R.count>=2&&Math.random()<.6)R.var=pick(VARIATION);else R.var=null;
+ renderRound();renderAdult();
+ const H=HELP[R.help];say(H.kid+(R.var?" "+R.var:""));
+ if(R.help>=2){await speak([{text:H.kid+(R.var?" "+R.var:"")}]);await modelPlay(R.help>=4?.75:R.help===3?.9:1)}
+ else if(R.help===1){await speak([{text:H.kid}]);animateMouth(R.text,.7)}
+ else{await speak([{text:H.kid}])}
+ if(R.help===2){const c=$("cdown");if(c){c.classList.remove("hide");const is=[...c.children];for(let k=0;k<3;k++){await wait(800);is.at(k).classList.add("on")}}}
+ const m=$("micBtn");if(m)m.focus({preventScroll:true});
+}
+/* Bewertung durch Begleitperson: g = korrekt, y = mit Hilfe, b = nochmal */
+function rate(k,heard){
+ if(!R)return;
+ const entry={t:Date.now(),i:plain(R.text),h:R.help,r:k,heard:heard||""};S.log.unshift(entry);S.log=S.log.slice(0,300);
+ if(R.phase==="abruf"){R.abruf++;if(k==="g"||k==="y")R.abrufOk=Math.max(R.abrufOk,k==="g"?2:1);
+  if(k!=="b"||R.abruf>=2)return endRound();say("Fast! Noch einmal ganz allein.");speak("Fast! Noch einmal ganz allein.");return}
+ if(k==="b"){R.bad++;R.good=0;R.last.push(0);
+  if(R.bad>=2){R.bad=0;if(R.help>=5){R.hard5=(R.hard5||0)+1;if(R.hard5>=2)return tooHard()}R.help=Math.min(5,R.help+1);
+   say("Wir machen es zusammen!");speak("Wir machen es zusammen!").then(nextRep)}
+  else{const m=pick(["Fast! Hör noch mal genau hin.","Gut probiert! Noch einmal."]);say(m);speak(m).then(nextRep)}
+  renderAdult();save();return}
+ R.count++;R.last.push(k==="g"?1:.5);R.bad=0;
+ if(k==="g"){R.good++;if(R.good>=2){R.help=Math.max(R.phase==="block"?1:0,R.help-1);R.good=0}}else R.good=0;
+ kidHop();renderProgress();save();
+ const m=k==="g"?pick(["Super!","Toll gemacht!","Genau so!","Klasse!","Wow!"]):pick(["Gut gemacht!","Prima, mit Hilfe geschafft!"]);
+ say(m);speak(m).then(()=>wait(250)).then(nextRep);
+}
+function tooHard(){
+ const inf=S.items[R.text]=S.items[R.text]||{};Object.assign(inf,{hard:true,help:5,w:R.w,e:R.e});save();
+ overlay(`<h2>Das üben wir später noch mal!</h2><p>Du hast ganz toll mitgemacht, ${esc(S.name)}.</p><p class="note" style="color:#6a6f90">Für Erwachsene: Dieses Item war auch mit voller Hilfe noch zu schwer. Es ist im Protokoll markiert – bitte mit der Logopädin besprechen oder eine Stufe zurückgehen.</p><button class="b go" id="nextRound">Weiter</button>`);
+ speak("Das üben wir später noch mal! Du hast toll mitgemacht.");
+ G.res.push(1);
+}
+function endRound(){
+ const last5=R.last.slice(-5),gs=last5.filter(x=>x===1).length;
+ const st=R.abrufOk===2&&gs>=4?3:R.abrufOk>=1?2:1;
+ const inf=S.items[R.text]=S.items[R.text]||{};
+ Object.assign(inf,{stars:Math.max(inf.stars||0,st),help:R.abrufOk===2?1:Math.max(1,R.help),w:R.w,e:R.e,hard:false});
+ S.stars+=st;G.res.push(st);const td=todayKey();S.today={d:td,n:(S.today?.d===td?S.today.n:0)+1};save();$("starCount").textContent=S.stars;
+ const msg=st===3?`Wow, ${S.name}! Das kannst du jetzt ganz allein!`:st===2?"Super! Fast ganz allein geschafft!":"Toll geübt! Das wird jeden Tag leichter.";
+ overlay(`<div class="bigstars">${[0,1,2].map(i=>STAR(i<st)).join("")}</div><h2>${esc(msg)}</h2><button class="b go" id="nextRound">Weiter</button>`);
+ if(st===3)confetti();speak(msg);
+}
+function nextRound(){closeOv();G.qi++;
+ const mins=(Date.now()-SESSION0)/60000;
+ if(!pauseShown&&mins>=S.pauseMin){pauseShown=true;
+  overlay(`${EI("🧃")}<h2>Zeit für eine Pause!</h2><p>Du hast ganz toll geübt, ${esc(S.name)}. Dein Mund braucht jetzt eine kleine Pause.</p><div class="row"><button class="b go" id="pauseMap">Pause machen</button><button class="b bl" id="pauseGo">Noch eine Runde</button></div>`);
+  speak(`Zeit für eine Pause! Du hast ganz toll geübt.`);return}
+ if(G.qi<G.queue.length)startRound();else endLevel()}
+function todayKey(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function endLevel(){
+ R=null;renderAdult();
+ if(G.mix){overlay(`<h2>Mix-Runde geschafft!</h2><img class="endimg" src="img/world-tropical.png" alt=""><button class="b go" id="toMap">Zur Karte</button>`);speak("Mix-Runde geschafft!");return}
+ const passed=G.res.filter(x=>x>=2).length>=2;const W=WORLDS[G.w];const k=lk(G.w,G.l);const first=passed&&!S.levels[k];
+ let gift="";
+ if(first){S.levels[k]=true;const st=STICKERS[S.deco.length%STICKERS.length];S.deco.push(st);gift=st;
+  if(G.l===2)S.found[G.w]=true;save()}
+ const nxt=G.l<2?[G.w,G.l+1]:G.w<WORLDS.length-1?[G.w+1,0]:null;
+ const t=passed?(G.l===2?`${W.found} Du hast die Welt ${W.name} geschafft!`:"Level geschafft!"):"Fast geschafft! Wir üben das Level noch einmal, dann klappt es.";
+ overlay(`${passed&&G.l===2?`<div class="pic">${EI(W.item)}</div>`:`<img class="endimg" src="img/world-${W.img}.png" alt="">`}<h2>${esc(t)}</h2><div class="bigstars">${G.res.map(s=>STAR(s>=2)).join("")}</div>
+ ${gift?`<div class="row" style="align-items:center">${EI(gift,"sm")}<b>Neuer Sticker für deine Insel!</b></div>`:""}
+ <p style="margin:0">Zum Schluss eine Schlau-Frage für die Schule!</p><button class="b yel" id="bonus">Schlau-Frage</button>
+ <div class="row">${passed&&nxt?`<button class="b go" data-start="${nxt[0]},${nxt[1]}">Nächstes Level</button>`:`<button class="b go" data-start="${G.w},${G.l}">Noch mal üben</button>`}<button class="b bl" id="toMap">Zur Karte</button></div>`);
+ if(passed)confetti();speak(t+(gift?" Du bekommst einen neuen Sticker für deine Insel!":""));
+}
+/* ================= Hör-Detektiv & Schlau-Fragen ================= */
+function bonus(){
+ const k=pick(["silben","anlaut","reim","buchstabe"]);let h="",t="";G.bonus={k,tries:0};
+ if(k==="silben"){const it=pick(SILBEN);G.bonus.ans=it[1].split("-").length;t=`Wie oft klatschst du bei ${plain(it[1])}?`;
+  h=`<div class="pic">${E(it[0])}</div><h2>${esc(plain(it[1]))}</h2><p style="margin:0">Wie oft klatschst du?</p><div class="row">${[1,2,3,4,5].map(n=>`<button class="b bl" style="font-size:26px;min-width:64px" data-n="${n}">${n}</button>`).join("")}</div>`}
+ else if(k==="anlaut"){const a=pick(ANLAUT);G.bonus.right=a[1][1];t=`Was fängt so an wie ${a[3]}?`;
+  h=`<h2>Was fängt so an wie ${esc(a[3])}?</h2><div class="opts">${shuffle([a[1],...a[2]]).map(o=>`<button class="opt" data-o="${esc(o[1])}">${E(o[0])}${esc(o[1])}</button>`).join("")}</div>`}
+ else if(k==="reim"){const r=pick(REIM),others=shuffle(REIM.filter(x=>x!==r)).slice(0,2).map(x=>x[1]);G.bonus.right=r[1][1];t=`Was reimt sich auf ${r[0][1]}?`;
+  h=`<h2>Was reimt sich auf ${esc(r[0][1])}?</h2><div class="pic">${E(r[0][0])}</div><div class="opts">${shuffle([r[1],...others]).map(o=>`<button class="opt" data-o="${esc(o[1])}">${E(o[0])}${esc(o[1])}</button>`).join("")}</div>`}
+ else{const a=pick(ABC.filter(x=>x[0].length===1)),others=shuffle(ABC.filter(x=>x[0].length===1&&x!==a)).slice(0,2);G.bonus.right=a[0];t=`Mit welchem Buchstaben fängt ${a[2]} an?`;
+  h=`<h2>Mit welchem Buchstaben fängt ${esc(a[2])} an?</h2><div class="pic">${E(a[1])}</div><div class="letters">${shuffle([a,...others]).map(o=>`<button data-o="${esc(o[0])}">${esc(o[0])}</button>`).join("")}</div>`}
+ overlay(h+`<button class="b bl" id="bonusHear">${IC.ear}Noch mal hören</button>`);speak(t);G.bonus.say=t;
+}
+function bonusAnswer(btn,ok){G.bonus.tries++;if(btn.classList.contains("wrong"))return;
+ S.log.unshift({t:Date.now(),i:"Schlau-Frage ("+G.bonus.k+")",h:"-",r:ok?"g":"b",heard:""});save();
+ if(ok){btn.classList.add("right");kidHop();S.stars+=1;save();$("starCount").textContent=S.stars;const m=pick(["Richtig! Du bist schlau!","Genau! Super!"]);speak(m);
+  setTimeout(()=>{$("ovc").innerHTML=`<div class="bigstars">${STAR(1)}</div><h2>${esc(m)}</h2><div class="row"><button class="b go" id="toMap">Zur Karte</button></div>`},900)}
+ else{btn.classList.add("wrong");btn.disabled=true;speak(G.bonus.tries>=2&&G.bonus.k==="silben"?`Es sind ${G.bonus.ans}. Klatsch mal mit!`:"Fast! Probier noch mal.")}}
+
+/* ================= Anzeigen ================= */
+function renderProgress(){
+ if(!R){$("progress").innerHTML="";return}
+ const n=R.N,c=R.count,cols=["#ff6b4a","#ffc93c","#3fd6b0","#5bb8ff","#c78bff","#ff9ed8"];let h="";
+ if(R.skin==="tower")h=`<div class="tower">${Array.from({length:n},(_,i)=>`<i class="${i<c?"f":""}" style="${i<c?`background:${cols[i%6]}`:""}"></i>`).join("")}</div>`;
+ else if(R.skin==="train")h=`<div class="train"><i class="loco f"></i>${Array.from({length:n},(_,i)=>`<i class="${i<c?"f":""}" style="${i<c?`background:${cols[i%6]}`:""}"></i>`).join("")}</div>`;
+ else if(R.skin==="rocket")h=`<div class="rocket ${c>=n?"go":""}"><div class="lamps">${Array.from({length:n},(_,i)=>`<i class="${i<c?"f":""}"></i>`).join("")}</div>${EI("🚀")}</div>`;
+ else if(R.skin==="reveal"){const cols2=n<=6?3:4,rows=Math.ceil(n/cols2);const W=WORLDS[R.w];
+  h=`<div class="reveal" style="grid-template-columns:repeat(${cols2},1fr);grid-template-rows:repeat(${rows},1fr);background-image:url(img/world-${W.img}.png)">${Array.from({length:cols2*rows},(_,i)=>`<i class="${i<c||(c>=n)?"f":""}"></i>`).join("")}</div>`}
+ else h=`<div class="stones">${Array.from({length:n+1},(_,i)=>`<i class="${i<=c?"f":""} ${i===c?"cur":""}"></i>`).join("")}</div>`;
+ const label={tower:"Turm bauen",train:"Zug ankoppeln",stones:"Steine hüpfen",rocket:"Rakete starten",reveal:"Bild freirubbeln"}[R.skin];
+ $("progress").innerHTML=`<div class="prog">${h}</div><div class="progtxt">${esc(label)} · ${c} von ${n}</div>`;
+}
+function renderAdult(){
+ if(!R||view!=="play"){$("adultBar").innerHTML="";return}
+ const H=HELP[R.help];const ks=keySound(flatSyl(R.text)[0].s);
+ $("adultBar").innerHTML=`<div class="abar"><div class="top"><b>Begleitperson</b><span>Hilfe-Stufe</span><span class="hl">${[0,1,2,3,4,5].map(i=>`<i class="${i<=R.help?"on":""}"></i>`).join("")}</span><b>${esc(H.n)}</b>${R.phase==="abruf"?"<span>· Abruf ohne Modell</span>":""}</div>
+ <div class="instr">${esc(R.phase==="intro"?"Zuschauen lassen: Anja zeigt das Wort zweimal. Noch nicht bewerten.":R.phase==="abruf"?"Nur das Bild zeigen. Nicht vorsprechen – abwarten, ob das Kind das Wort allein abruft.":H.adult)}${R.help>=4&&R.phase==="block"?" Berührung: "+esc(CUE[ks][2]):""}</div>
+ <div class="rate3"><button class="rg" data-r="g" ${R.phase==="intro"?"disabled":""}>Korrekt<small>ohne Hilfe</small></button><button class="ry" data-r="y" ${R.phase==="intro"?"disabled":""}>Mit Hilfe<small>geschafft</small></button><button class="rb" data-r="b" ${R.phase==="intro"?"disabled":""}>Nochmal<small>noch nicht</small></button></div>
+ <div class="tiny"><button id="helpUp">Mehr Hilfe</button><button id="helpDown">Weniger Hilfe</button><button id="endR">Runde beenden</button></div></div>`;
+}
+let cueOpen=false;
+function renderCues(){
+ if(!cueOpen||!R){$("cueBox").innerHTML="";return}
+ const syl=flatSyl(R.text);const seen=new Set();
+ $("cueBox").innerHTML=`<div class="cues">${syl.map(s=>{const k=keySound(s.s);if(seen.has(k))return"";seen.add(k);const c=CUE[k];
+  return`<div class="cue"><svg viewBox="-30 -24 60 48"><g>${MOUTH[c[0]]}</g></svg><div><h3>${esc(k.length>1?k[0].toUpperCase()+k.slice(1):k.toUpperCase())} <small style="font-size:14px;color:#6a6f90">${esc(VLABEL[c[0]])}</small></h3><p><b>Mundbild:</b> ${esc(c[1])}</p><p><b>Berührung:</b> ${esc(c[2])}</p><p class="g"><b>Geste:</b> Lautgeste „${esc(k)}“ wie im TOLGS-Kurs gelernt</p></div></div>`}).join("")}</div>`;
+}
+function overlay(h){$("ovc").innerHTML=h;$("ov").classList.remove("hide")}
+function closeOv(){$("ov").classList.add("hide")}
+
+/* ================= Karte ================= */
+function renderMap(){
+ let cur=null;
+ $("worlds").innerHTML=WORLDS.map((W,w)=>{
+  const open=isOpen(w,0);
+  const lv=[0,1,2].map(l=>{const o=isOpen(w,l),d=lvDone(w,l);if(o&&!d&&!cur)cur=[w,l];
+   const ic=d?'<svg class="ic" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.1l1.5-7L2 9.3l7-.8z" fill="#fff" stroke="rgba(0,0,0,.25)" stroke-width="1.2"/></svg>':o?'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="rgba(255,255,255,.85)"/><path d="M10 7.5l6 4.5-6 4.5z" fill="currentColor"/></svg>':'<svg class="ic" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg>';
+   return`<button data-start="${w},${l}" class="l${l+1} ${d?"ok":o?"open":""}" ${o?"":"disabled"} aria-label="Level ${l+1}${d?", geschafft":o?"":", gesperrt"}">${ic}<span class="dots">${"<i></i>".repeat(l+1)}</span>Level ${l+1}</button>`}).join("");
+  return`<div class="world ${open?"":"locked"} ${cur&&cur[0]===w?"cur":""}" style="--wc:${TINT[w]}">${W.focus?`<span class="tag">Therapie: ${esc(FOCUSNAME[W.focus])}</span>`:`<span class="tag stage-tag">${esc(W.stage.split(" · ")[0])}</span>`}${open?"":IC.lock}<img class="wimg" src="img/world-${W.img}.png" alt=""><h2>${esc(W.name)}</h2><p>${esc(W.stage)}</p><div class="lv">${lv}</div></div>`}).join("");
+ $("starCount").textContent=S.stars;
+ $("mapSay").textContent=cur?`Hallo ${S.name}! Tippe auf das gelbe Level – da geht's weiter!`:`Wow, ${S.name}! Du hast alle Welten geschafft!`;
+ $("mixBtn").classList.toggle("hide",Object.values(S.items).filter(v=>v.stars>=3).length<3);
+ renderIsland();
+ const td=todayKey(),n=S.today?.d===td?S.today.n:0;
+ $("today").innerHTML=`Heute: ${[0,1,2].map(i=>`<i class="${i<n?"on":""}"></i>`).join("")} ${n>=3?"Tagesziel geschafft!":`${n} von 3 Runden`}`;
+}
+function titleText(){return S.name?`${S.name}s Sprechwelt`:"Sprechwelt"}
+/* Meine Insel + Sticker-Album */
+const SPOTS=Array.from({length:36},(_,i)=>{const u=(i%6+.5)/6,v=(Math.floor(i/6)+.5)/6;return[50+(u-v)*36,56+(u+v-1)*20]});
+function renderIsland(){
+ $("isle").innerHTML=`<img src="img/world-tropical.png" alt="Deine eigene Insel">`+S.deco.map((e,i)=>{const p=SPOTS[(i*13)%SPOTS.length];return`<img class="deco" src="img/e/${ekey(e)}.webp" style="left:${p[0]}%;top:${p[1]}%;z-index:${Math.round(p[1])}" alt="">`}).join("")
+  +WORLDS.map((W,w)=>S.found[w]?`<img class="deco" src="img/e/${ekey(W.item)}.webp" style="left:${32+(w%6)*7.5}%;top:${70+Math.floor(w/6)*6}%;width:12%;z-index:80" alt="">`:"").join("");
+ const total=STICKERS.length;
+ const nf=WORLDS.filter((_,w)=>S.found[w]).length;
+ $("stStars").textContent=S.stars;$("stStick").textContent=S.deco.length;$("stFound").textContent=nf;
+ const done=Object.keys(S.levels).length,nxt=STICKERS[S.deco.length%STICKERS.length];
+ $("nextSticker").innerHTML=`${EI(nxt)}<span>Nächster Sticker: nach dem nächsten geschafften Level</span>`;
+ $("album").innerHTML=WORLDS.map((W,w)=>S.found[w]?`<div class="got">${EI(W.item)}</div>`:`<div>?</div>`).join("")+STICKERS.map((e,i)=>i<S.deco.length?`<div class="got">${EI(e)}</div>`:`<div>?</div>`).join("");
+}
+/* Anlaut-Tabelle */
+let ABCG=null;
+function renderAbc(){
+ $("abcGrid").innerHTML=ABC.map(a=>`<button data-abc="${esc(a[0])}"><b>${esc(a[0])}</b>${EI(a[1])}<span>${esc(a[2])}</span></button>`).join("");
+ $("abcNote").textContent=ABCG?`Such-Spiel: ${ABCG.q}`:"Tippe auf ein Bild: Anja sagt dir, wie das Wort anfängt.";
+}
+function abcTap(btn){
+ const a=ABC.find(x=>x[0]===btn.dataset.abc);
+ if(ABCG){if(a===ABCG.a){btn.classList.add("right");kidHop();S.stars++;save();$("starCount").textContent=S.stars;speak("Richtig! "+a[2]+" fängt mit "+a[0]+" an.").then(()=>{ABCG.n++;ABCG.n<5?abcQuest():(ABCG=null,renderAbc(),speak("Super! Du kennst schon viele Buchstaben!"))})}
+  else{btn.classList.add("wrong");speak("Fast! "+ABCG.q)}return}
+ speak([{text:a[2]},{text:`${a[2]} fängt mit ${a[0]} an.`}],true);
+}
+function abcQuest(){const a=pick(ABC);ABCG={...(ABCG||{n:0}),a,q:`Wo ist der Buchstabe ${a[0]}? Er gehört zu einem Bild, das so anfängt wie: ${a[2]}.`};
+ document.querySelectorAll(".abc button").forEach(b=>b.classList.remove("right","wrong"));
+ ABCG.q=`Zeig mir das Bild, das mit ${a[0]} anfängt!`;renderAbc();speak(ABCG.q)}
+function show(v){
+ view=v;["map","play","adult","abc"].forEach(x=>$(x).classList.toggle("hide",x!==v));
+ $("backBtn").classList.toggle("hide",v==="map");
+ $("title").textContent=v==="adult"?"Für Erwachsene":titleText();
+ if(v!=="play"){stopSpeak();R=null;$("adultBar").innerHTML="";$("cueBox").innerHTML=""}
+ if(v==="map")renderMap();if(v==="adult")renderAdultPage();if(v==="abc"){ABCG=null;renderAbc()}
+ scrollTo({top:0,behavior:"smooth"});
+}
+function renderAdultPage(){
+ $("micInfo").textContent=(D?"Mikrofon-Vorschlag ist aktiv: Wenn das Kind auf „Jetzt du!“ tippt, leuchtet die vorgeschlagene Taste. Es zählt nur Ihre Taste.":"Mikrofon-Erkennung ist auf diesem Gerät nicht verfügbar. Das Spiel funktioniert vollständig mit den drei Tasten.")+(REC?" Mit „Aufnehmen“ kann sich das Kind selbst anhören.":"");$("pause").value=S.pauseMin;
+ renderVoices();$("kname").value=S.name;$("reps").value=S.reps;$("repsLbl").textContent=S.reps;$("rate").value=S.rate;rateLbl();$("solo").checked=S.solo;$("unlock").checked=S.unlockAll;
+ $("ladder").innerHTML=HELP.map((h,i)=>`<div><b>${i} · ${esc(h.n)}</b><span>${esc(h.adult)}</span></div>`).slice().reverse().join("");
+ const items=Object.entries(S.items);
+ $("itemTable").innerHTML=items.length?items.map(([k,v])=>`<tr><td>${esc(plain(k))}</td><td>${esc(WORLDS[v.w]?.name||"")}</td><td>${"★".repeat(v.stars||0)||"–"}</td><td>${v.help!=null?esc(HELP[v.help].n):"–"}</td><td>${v.hard?"zu schwer – besprechen":v.stars>=3?"gefestigt":"im Aufbau"}</td></tr>`).join(""):`<tr><td colspan="5">Noch nichts geübt.</td></tr>`;
+ const R2={g:"Korrekt",y:"Mit Hilfe",b:"Nochmal"};
+ $("log").innerHTML=S.log.slice(0,30).map(x=>`<tr><td>${new Date(x.t).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</td><td>${esc(x.i)}</td><td>${typeof x.h==="number"?esc(HELP[x.h].n):"–"}</td><td>${R2[x.r]||""}</td><td>${esc(x.heard||"")}</td></tr>`).join("")||`<tr><td colspan="5">Noch keine Versuche.</td></tr>`;
+}
+function rateLbl(){const r=+$("rate").value;$("rateLbl").textContent=r<.8?"langsam":r<.95?"etwas langsam":r<1.05?"normal":"zügig"}
+function onHeard(text){
+ if(!R)return;$("liveT")&&($("liveT").textContent=text?`Anja hat gehört: „${text}“`:"Anja hat nichts gehört.");
+ if(!text)return;let v=score(R.text,text);let k=v>=.76?"g":v>=.5?"y":"b";
+ if(R.err&&score(R.err,text)>v+.05)k="b";
+ if(S.solo)return setTimeout(()=>rate(k,text),900);
+ document.querySelectorAll(".rate3 button").forEach(b=>b.classList.toggle("sug",b.dataset.r===k));R.heard=text;
+}
+function confetti(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;const c=$("conf"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const cols=["#ff6b4a","#ffc93c","#3fd6b0","#5bb8ff","#ff9ed8"];const ps=Array.from({length:140},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.6,v:2+Math.random()*4,r:4+Math.random()*6,c:pick(cols),a:Math.random()*6}));let f=0;(function tick(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.v;p.a+=.1;x.fillStyle=p.c;x.fillRect(p.x+Math.sin(p.a)*8,p.y,p.r,p.r*1.6)});if(++f<170)requestAnimationFrame(tick);else x.clearRect(0,0,c.width,c.height)})()}
+
+/* ================= Ereignisse ================= */
+document.body.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b||b.disabled)return;const id=b.id;
+ if(b.dataset.start){const[w,l]=b.dataset.start.split(",").map(Number);closeOv();return startLevel(w,l)}
+ if(b.dataset.r){const h=R?.heard;if(R)R.heard="";return rate(b.dataset.r,h)}
+ if(id==="micBtn"){if(LS)return listenStop();if(D)return listenStart()}
+ if(id==="hear"&&R)return speak([{text:R.text}],true);
+ if(id==="slow"&&R)return modelPlay(.72);
+ if(id==="cueT"){cueOpen=!cueOpen;b.classList.toggle("on",cueOpen);return renderCues()}
+ if(b.dataset.c!=null){b.classList.add("on");setTimeout(()=>b.classList.remove("on"),500);return}
+ if(id==="helpUp"&&R){R.help=Math.min(5,R.help+1);renderRound();renderAdult();return}
+ if(id==="helpDown"&&R){R.help=Math.max(0,R.help-1);renderRound();renderAdult();return}
+ if(id==="endR"&&R){R.abrufOk=R.abrufOk||0;return endRound()}
+ if(id==="nextRound")return nextRound();
+ if(b.dataset.pa){const t=G.pre[G.pi];if(t.k==="det")return preAnswer(b,(b.dataset.pa==="1")===t.ok);return preAnswer(b,b.dataset.pa==="1")}
+ if(id==="preHear")return speak(G.pre[G.pi].q.slice(-1),true);
+ if(id==="pauseMap"){closeOv();return show("map")}
+ if(id==="pauseGo"){closeOv();return G.qi<G.queue.length?startRound():endLevel()}
+ if(id==="abcBtn")return show("abc");
+ if(b.dataset.abc)return abcTap(b);
+ if(id==="abcGame"){ABCG={n:0};return abcQuest()}
+ if(id==="recBtn")return recStart(b);
+ if(id==="recPlay")return recPlay();
+ if(id==="nameOk"){const v=$("nameIn").value.trim();if(!v)return;S.name=v;save();closeOv();renderMap();$("title").textContent=titleText();return speak(`Hallo ${v}! Ich bin Anja. Komm, wir reisen zusammen durch die Welten!`)}
+ if(id==="bonus")return bonus();
+ if(id==="bonusHear")return speak(G.bonus.say);
+ if(b.dataset.n)return bonusAnswer(b,+b.dataset.n===G.bonus.ans);
+ if(b.dataset.o)return bonusAnswer(b,b.dataset.o===G.bonus.right);
+ if(id==="toMap"){closeOv();return show("map")}
+ if(id==="backBtn"){if(LS)listenStop();closeOv();return show("map")}
+ if(id==="mixBtn")return startLevel(0,0,true);
+ if(id==="testVoice")return speak(`Hallo ${S.name}! Ich bin Anja. Sag mal: Mama!`,false);
+ if(id==="copyLog"){const R2={g:"Korrekt",y:"Mit Hilfe",b:"Nochmal"};const txt="Zeit\tItem\tHilfe\tBewertung\tGehört\n"+S.log.map(x=>`${new Date(x.t).toLocaleString("de-DE")}\t${x.i}\t${typeof x.h==="number"?HELP[x.h].n:"-"}\t${R2[x.r]||""}\t${x.heard||""}`).join("\n");
+  navigator.clipboard?.writeText(txt).then(()=>$("copyNote").textContent="Kopiert – z. B. in eine E-Mail einfügen.").catch(()=>$("copyNote").textContent="Kopieren nicht möglich.");return}
+ if(id==="resetAll"){if(b.dataset.sure){S={...DEF,name:S.name,voice:S.voice,rate:S.rate,reps:S.reps};save();delete b.dataset.sure;b.textContent="Fortschritt zurücksetzen";$("resetNote").textContent="Zurückgesetzt.";$("starCount").textContent=0;return renderAdultPage()}
+  b.dataset.sure=1;b.textContent="Wirklich? Noch mal tippen";$("resetNote").textContent=""}
+});
+let ht;const ab=$("adultOpen");
+ab.addEventListener("pointerdown",e=>{e.preventDefault();ab.textContent="Weiter halten …";ht=setTimeout(()=>{ab.textContent="Für Erwachsene (gedrückt halten)";show("adult")},1500)});
+["pointerup","pointerleave","pointercancel"].forEach(x=>ab.addEventListener(x,()=>{clearTimeout(ht);ab.textContent="Für Erwachsene (gedrückt halten)"}));
+ab.addEventListener("keydown",e=>{if(e.key==="Enter")show("adult")});
+$("rate").addEventListener("input",e=>{S.rate=+e.target.value;rateLbl();save()});
+$("reps").addEventListener("input",e=>{S.reps=+e.target.value;$("repsLbl").textContent=S.reps;save()});
+$("voice").addEventListener("change",e=>{S.voice=e.target.value;save()});
+$("solo").addEventListener("change",e=>{S.solo=e.target.checked;save()});
+$("unlock").addEventListener("change",e=>{S.unlockAll=e.target.checked;save()});
+$("kname").addEventListener("input",e=>{S.name=e.target.value.trim();save()});
+$("pause").addEventListener("change",e=>{S.pauseMin=+e.target.value;save()});
+
+/* ================= Aufnahme (Selbstkontrolle) ================= */
+const REC=!!(navigator.mediaDevices?.getUserMedia&&window.MediaRecorder)&&!window.claude?.use;
+let recStream=null;
+async function recStart(btn){
+ if(!R)return;stopSpeak();btn.disabled=true;btn.innerHTML=`${IC.mic}Ich nehme auf …`;
+ try{recStream=recStream||await navigator.mediaDevices.getUserMedia({audio:true});
+  const mr=new MediaRecorder(recStream),ch=[];mr.ondataavailable=e=>ch.push(e.data);
+  mr.onstop=()=>{if(R){if(R.rec)URL.revokeObjectURL(R.rec);R.rec=URL.createObjectURL(new Blob(ch,{type:mr.mimeType||"audio/mp4"}));renderRound();say("Hör dich mal selbst an!")}};
+  mr.start();await wait(3200);mr.stop();
+ }catch(e){btn.disabled=false;btn.innerHTML=`${IC.mic}Aufnehmen`;say("Das Mikrofon ist hier leider nicht erlaubt.")}
+}
+async function recPlay(){if(!R?.rec)return;stopSpeak();const a=new Audio(R.rec);
+ await new Promise(r=>{a.onended=r;a.onerror=r;a.play().catch(r)});await wait(300);say("Und so klingt es bei mir:");await speak([{text:"Und so klingt es bei mir:"},{text:R.text,rate:.9}],true)}
+/* Browser-Spracherkennung, wenn Claude-Diktat fehlt (z. B. auf GitHub Pages) */
+function webSR(){const C=window.SpeechRecognition||window.webkitSpeechRecognition;if(!C)return null;
+ let rec=null,cb={p:()=>{},f:()=>{},s:()=>{}};
+ return{start(){return new Promise((res,rej)=>{try{rec=new C();rec.lang="de-DE";rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=3;
+   rec.onresult=e=>{let fin="",part="";for(const r of e.results){if(r.isFinal)fin+=r[0].transcript;else part+=r[0].transcript}if(part)cb.p({text:part});if(fin)cb.f({text:fin})};
+   rec.onerror=e=>{cb.s({state:"idle",reason:e.error});if(e.error==="not-allowed")rej({code:"not_granted"})};
+   rec.onend=()=>cb.s({state:"idle",reason:"stopped"});rec.onstart=()=>{cb.s({state:"listening"});res()};rec.start()}catch(err){rej(err)}})},
+  stop(){try{rec?.stop()}catch(e){}return wait(300)},onPartial(f){cb.p=f},onFinal(f){cb.f=f},onState(f){cb.s=f}}}
+function wireD(dd){D=dd;if(!dd)return;
+ dd.onPartial(({text})=>{if(!LS)return;LS.part=text;$("liveT")&&($("liveT").textContent=text);bumpQuiet(1400)});
+ dd.onFinal(({text})=>{if(!LS)return;LS.txt+=" "+text;LS.part="";bumpQuiet(800)});
+ dd.onState(({state})=>{if(state==="idle"&&LS)setTimeout(listenFinish,250)})}
+const SESSION0=Date.now();let pauseShown=false;
+/* ================= Start ================= */
+function start(d){
+ if(d&&d.S)S={...S,...d.S};
+ renderMap();$("title").textContent=titleText();
+ try{loadSys();if(window.speechSynthesis)speechSynthesis.onvoiceschanged=loadSys}catch(e){}
+ const use=window.claude?.use;
+ if(use){use("tts").then(t=>{T=t;renderVoices()}).catch(()=>{});use("dictation").then(wireD).catch(()=>{})}
+ else wireD(webSR());
+ if(!S.name)overlay(`<img src="img/guide.png" alt="" style="height:220px"><h2>Hallo! Ich bin Anja.</h2><p style="margin:0">Wie heißt du?</p><input id="nameIn" maxlength="20" autocomplete="off" style="font:inherit;font-size:24px;padding:10px 16px;border-radius:16px;border:3px solid #c9cfee;text-align:center;width:min(320px,100%)" aria-label="Name des Kindes"><button class="b go" id="nameOk">Los geht's!</button><p class="note" style="color:#6a6f90;margin:0">Für Erwachsene: Der Name bleibt nur auf diesem Gerät.</p>`);
+ if("serviceWorker" in navigator&&location.protocol==="https:"&&!use)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
