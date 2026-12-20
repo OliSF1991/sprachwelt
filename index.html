@@ -257,6 +257,8 @@ td,th{padding:6px 8px;border-bottom:1px solid #2f3a8c;text-align:left;vertical-a
 .danger{background:transparent;border:2px solid var(--coral);color:var(--coral);padding:0 16px;font-size:16px}
 </style>
 <style>
+.ph{font-size:13.5px;line-height:1.35;color:#6a7899;margin:4px auto 0;max-width:52ch;text-align:center}
+.world .ph{font-size:13px;margin:0 auto 10px}
 .ei{display:block;width:clamp(120px,22vw,180px);height:auto;filter:drop-shadow(0 10px 12px rgba(20,30,80,.25))}
 .opt .ei{width:84px}.ei.sm{width:64px}
 .multi{display:flex;gap:4px}.multi .ei{width:clamp(70px,12vw,100px)}
@@ -308,6 +310,7 @@ td,th{padding:6px 8px;border-bottom:1px solid #2f3a8c;text-align:left;vertical-a
 
 <section id="abc" class="hide">
   <div class="abctop"><h2 style="font-size:32px;flex:1">Anlaut-Tabelle</h2><button class="b yel" id="abcGame">Such-Spiel</button></div>
+  <p class="ph" style="text-align:left;margin:4px 0 0;color:#244a86">Für Eltern: Anlaut-Tabelle wie in der Grundschule. Bild antippen: Anja sagt Wort und Anfangsbuchstaben. Im Such-Spiel findet Ihr Kind das passende Bild.</p>
   <p class="note" id="abcNote">Tippe auf ein Bild: Anja sagt dir, wie das Wort anfängt.</p>
   <div class="abc" id="abcGrid"></div>
 </section>
@@ -627,8 +630,23 @@ const WORLDS=[
  {name:"Satzgarten",img:"golf",stage:"Grammatik",focus:"gram",bg:"#3a7a3a",start:3,reps:5,story:'Im Satzgarten wachsen Wörter-Blumen. Wir pflücken einen Strauß!',item:"🌷",found:'Was für ein schöner Blumenstrauß!',
   lv:[["Einer oder viele",[["Ein Ball, zwei Bäl-le.","2×⚽"],["Ein Hund, zwei Hun-de.","2×🐶"],["Ei-ne Kat-ze, zwei Kat-zen.","2×🐱"]]],["Auf und unter",[["Der Ball ist auf der Kis-te.","auf:⚽:📦"],["Der Ball ist un-ter der Kis-te.","unter:⚽:📦"],["Die Kat-ze ist auf dem Stuhl.","auf:🐱:🪑"]]],["Wer macht was?",[["Der Hund schläft.","🐶"],["Die Hun-de schla-fen.","3×🐶"],["Ich ha-be zwei Äp-fel.","2×🍎"]]]]},
  {name:"Klassenzimmer",story:'Bald gehst du in die Schule! Wir packen den Schulranzen.',item:"🎒",found:'Der Schulranzen ist gepackt. Du bist bereit für die Schule!',img:"lab",stage:"Sätze für die Schule",focus:"satz",bg:"#2f4f86",start:3,
-  lv:[["Hallo sagen",[["Ich bin {name}.","🙋"],["Gu-ten Mor-gen!","👋"],["Dan-ke schön!","🙏"]]],["Um etwas bitten",[["Darf ich aufs Klo?","🚻"],["Ich brau-che Hil-fe.","🆘"],["Ich bin fer-tig!","🖐️"]]],["Erzählen",[["Darf ich mit-spie-len?","🧸"],["Ich bin fünf Jah-re alt.","🎂"],["Mein Ran-zen ist schwer.","🎒"]]]]}
+  lv:[["Hallo sagen",[["Wie heißt du?","🙋"],["Gu-ten Mor-gen!","👋"],["Dan-ke schön!","🙏"]]],["Um etwas bitten",[["Darf ich aufs Klo?","🚻"],["Ich brau-che Hil-fe.","🆘"],["Ich bin fer-tig!","🖐️"]]],["Erzählen",[["Darf ich mit-spie-len?","🧸"],["Ich bin fünf Jah-re alt.","🎂"],["Mein Ran-zen ist schwer.","🎒"]]]]}
 ];
+/* Kurze Erklärungen für Eltern (klein gedruckt in jeder Übung) */
+const PARENT={
+ world:["Vokale und Doppellaute (a, o, u, i, e, au) sauber bilden – Mund weit, rund oder breit.","Einfache Silben aus Mitlaut + Selbstlaut (ma, na, ka). Erst Lippen-, dann Zungen-, dann Hinten-Laute.","Gleiche Silben verdoppeln (Mama, Lala). Übt den flüssigen Übergang von Silbe zu Silbe.","Gleicher Mitlaut, anderer Selbstlaut (Mami, Tüte). Der Mund wechselt nur die Form.","Gleicher Selbstlaut, anderer Mitlaut (pata, Lama). Schwer: der Mund wechselt die Stelle. Kunstwörter sind gewollt.","Kurze Wörter mit Endlaut und einfache Zweisilber (Ball, Nase).","Therapie-Schwerpunkt: den ersten Laut nicht weglassen (Maus statt „aus“). Erst hören, dann sprechen.","Therapie-Schwerpunkt: Pf und Z vollständig sprechen (Pferd statt „Ferd“, Zug statt „Sug“).","Therapie-Schwerpunkt: Sch statt S (Schiff statt „Siff“). Erst hören, dann sprechen.","Grammatik: Einzahl/Mehrzahl und auf/unter verstehen und in kleinen Sätzen sprechen.","Kurze Sätze für den Schulalltag (z. B. „Darf ich aufs Klo?“) deutlich und am Stück sprechen."],
+ intro:"Ihr Kind schaut und hört nur zu: Anja zeigt das Wort zweimal. Noch nicht bewerten.",
+ block:"Ihr Kind spricht das Wort nach – mehrmals hintereinander. Sie tippen unten: Korrekt, Mit Hilfe oder Nochmal.",
+ abruf:"Jetzt ohne Vorsprechen: Ihr Kind soll das Wort anhand des Bildes allein sagen. Bitte nicht vorsagen.",
+ det:"Hörübung: Anja sagt das Wort richtig oder mit dem typischen Fehler. Ihr Kind tippt „Richtig“ oder „Falsch“ – es muss nicht sprechen.",
+ mp:"Hörübung mit Wortpaaren, die sich nur in einem Laut unterscheiden. Ihr Kind tippt auf das Bild, das Anja sagt.",
+ gram:"Verstehen: Ihr Kind hört einen Satz und tippt auf das passende Bild (einer oder viele, auf oder unter).",
+ silben:"Silben zählen: Gemeinsam das Wort klatschen und die Anzahl antippen. Wichtig fürs Lesenlernen.",
+ anlaut:"Anlaut hören: Welches Wort beginnt mit demselben Laut? Ihr Kind tippt auf das Bild.",
+ reim:"Reime erkennen: Welches Wort klingt am Ende gleich? Ihr Kind tippt auf das Bild.",
+ buchstabe:"Erste Buchstaben: Ihr Kind wählt den Anfangsbuchstaben des Wortes. Gern den Laut gemeinsam sprechen.",
+ mix:"Gemischte Wiederholung von Wörtern, die Ihr Kind schon kann – festigt das Gelernte."};
+const PH=t=>`<p class="ph">Für Eltern: ${esc(t)}</p>`;
 const TINT=["#75CC83","#55BFD1","#8fd36b","#397DEB","#FFB86B","#8fd8ef","#d4a373","#FF925E","#ff8a7a","#75CC83","#B38AE8"];
 const FOCUSNAME={an:"Anfangslaute",pfz:"Pf und Z",sch:"Sch",satz:"Schulsätze",gram:"Grammatik"};
 const MP={sch:[[["👜","Tasche"],["☕","Tasse"]],[["🌳","Busch"],["🚌","Bus"]],[["🧣","Schal"],["🏛️","Saal"]]],
@@ -668,23 +686,40 @@ const isOpen=(w,l)=>S.unlockAll||(w===0&&l===0)||(l>0?lvDone(w,l-1):lvDone(w-1,2
 let T=null,D=null,sysVoices=[];
 const CVOICES=[["rounded","Warm (Claude)"],["airy","Hell (Claude)"],["buttery","Weich (Claude)"],["glassy","Klar (Claude)"]];
 function loadSys(){try{sysVoices=speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang));const good=/premium|enhanced|natural|neural|online|anna|petra|helena|katja|vicki|marlene|google/i;sysVoices.sort((a,b)=>(good.test(b.name)?1:0)-(good.test(a.name)?1:0))}catch(e){}renderVoices()}
-function renderVoices(){const opts=(T?CVOICES:[]).concat(sysVoices.map(v=>["sys:"+v.name,v.name+" (Gerät)"]));
+function renderVoices(){const opts=(SND?[["anja","Anja (eingebaut, offline)"]]:[]).concat(T?CVOICES:[]).concat(sysVoices.map(v=>["sys:"+v.name,v.name+" (Gerät)"]));
  $("voice").innerHTML=opts.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join("")||"<option>Gerätestimme</option>";
- if(opts.some(o=>o[0]===S.voice))$("voice").value=S.voice;
+ if(opts.some(o=>o[0]===S.voice))$("voice").value=S.voice;else if(SND&&!T)$("voice").value="anja";
  $("voiceNote").textContent=T?"Die Claude-Stimmen klingen am natürlichsten.":"Claude-Stimmen sind hier nicht verfügbar – es wird die beste deutsche Gerätestimme genutzt (auf iPad/Mac am besten „Anna (Premium)“ laden).";}
+/* ===== Eingebaute Stimme (vorab erzeugte Tondateien, laufen offline auf jedem Gerät) ===== */
+let SND=null,curAudio=null;
+const nameless=t=>{const n=(S.name||"").trim();if(!n)return t;const re=new RegExp("[ ,]*"+n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![a-zäöüß])","gi");return t.replace(re,"").replace(/\s+([!?.,])/g,"$1").replace(/^[ ,]+/,"")};
+const sentences=t=>nameless(t).split(/(?<=[.!?:])\s+/).map(x=>x.trim()).filter(Boolean);
+const skey=t=>t.toLowerCase().replace(/[„“"«»]/g,"").replace(/\s+/g," ").trim();
+const fnv=t=>{let h=0x811c9dc5;for(const c of new TextEncoder().encode(t)){h^=c;h=Math.imul(h,16777619)>>>0}return h.toString(16).padStart(8,"0")};
+function useFiles(){return SND&&(S.voice==="anja"||!T)}
+function playFile(id,rate){return new Promise(res=>{try{const a=new Audio(`snd/${id}.mp3`);curAudio=a;a.playbackRate=Math.max(.6,Math.min(1.4,rate));a.preservesPitch=true;a.onended=res;a.onerror=res;a.play().catch(res);setTimeout(res,12000)}catch(e){res()}})}
+async function speakFiles(lines){
+ for(const l of lines){for(const sn of sentences(l.text)){const id=fnv(skey(sn));
+  if(curAudio===null)return;
+  if(SND.has(id))await playFile(id,(l.rate||1)*S.rate);else await sysSpeak([{text:sn,rate:l.rate}])}}
+}
 async function speak(lines,anim){
  if(typeof lines==="string")lines=[{text:lines}];
  lines=lines.map(l=>({...l,text:plain(l.text)}));if(LS)return;
  const r0=lines.at(-1).rate||1;
  if(anim)animateMouth(lines.at(-1).text,r0*S.rate);else animateMouth(lines.map(l=>l.text).join(" "),1.3);
+ if(useFiles()){curAudio=undefined;return speakFiles(lines)}
  if(T&&!String(S.voice).startsWith("sys:")){
   try{await T.speak(lines.map(l=>({text:l.text,rate:Math.max(.7,Math.min(1.5,(l.rate||1)*S.rate)),voice:S.voice,language:"de"})));return}
   catch(e){if(e?.code==="not_granted"){T=null;renderVoices()}else if(["viewer_stopped","busy"].includes(e?.code))return}}
+ return sysSpeak(lines);
+}
+async function sysSpeak(lines){
  if(!window.speechSynthesis)return;
  for(const l of lines)await new Promise(res=>{try{const u=new SpeechSynthesisUtterance(l.text);u.lang="de-DE";u.rate=Math.max(.5,(l.rate||1)*S.rate*.95);u.pitch=1.1;
   const v=sysVoices.find(v=>"sys:"+v.name===S.voice)||sysVoices[0];if(v)u.voice=v;u.onend=res;u.onerror=res;setTimeout(res,9000);speechSynthesis.speak(u)}catch(e){res()}});
 }
-function stopSpeak(){try{T?.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}clearInterval(mouthTimer);setMouth("rest")}
+function stopSpeak(){try{curAudio?.pause()}catch(e){}curAudio=null;try{T?.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}clearInterval(mouthTimer);setMouth("rest")}
 
 /* ================= Zuhören (nur Vorschlag) ================= */
 let LS=null;
@@ -745,15 +780,15 @@ function preTask(){
  if(t.k==="det"){t.said=t.ok?t.x[0]:t.x[2];
   $("task").innerHTML=head+`<div class="pic">${E(t.x[1])}</div><h2 style="font-size:28px">Sagt Anja es richtig?</h2>
   <div class="row"><button class="b bl" id="preHear">${IC.ear}Noch mal hören</button></div>
-  <div class="row"><button class="b go" style="font-size:24px;min-width:150px" data-pa="1">Richtig</button><button class="b yel" style="font-size:24px;min-width:150px" data-pa="0">Falsch</button></div>`;
+  <div class="row"><button class="b go" style="font-size:24px;min-width:150px" data-pa="1">Richtig</button><button class="b yel" style="font-size:24px;min-width:150px" data-pa="0">Falsch</button></div>${PH(PARENT.det)}`;
   t.q=[{text:"Hör gut zu! Sage ich das richtig?"},{text:t.said,rate:.85}];}
  else if(t.k==="mp"){t.word=t.p[t.pick][1];t.order=shuffle([0,1]);
   $("task").innerHTML=head+`<h2 style="font-size:28px">Was sagt Anja?</h2><div class="opts">${t.order.map(i=>`<button class="opt" data-pa="${i===t.pick?1:0}">${E(t.p[i][0])}${esc(t.p[i][1])}</button>`).join("")}</div>
-  <div class="row"><button class="b bl" id="preHear">${IC.ear}Noch mal hören</button></div>`;
+  <div class="row"><button class="b bl" id="preHear">${IC.ear}Noch mal hören</button></div>${PH(PARENT.mp)}`;
   t.q=[{text:"Hör genau hin! Welches Bild sage ich?"},{text:t.word,rate:.85}];}
  else{const[q,opts,right]=t.g;
   $("task").innerHTML=head+`<h2 style="font-size:28px">${esc(q)}</h2><div class="opts">${opts.map((o,i)=>`<button class="opt" data-pa="${i===right?1:0}">${E(o)}</button>`).join("")}</div>
-  <div class="row"><button class="b bl" id="preHear">${IC.ear}Noch mal hören</button></div>`;
+  <div class="row"><button class="b bl" id="preHear">${IC.ear}Noch mal hören</button></div>${PH(PARENT.gram)}`;
   t.q=[{text:q}];}
  say(t.q[0].text);speak(t.q,true);
 }
@@ -801,6 +836,7 @@ function renderRound(){
  <div class="row"><button class="b bl" id="hear">${IC.ear}Hören</button><button class="b bl" id="slow">${IC.slow}Langsam</button><button class="b bl ${cueOpen?"on":""}" id="cueT">${IC.mouth}Mundbild</button>${REC&&R.phase!=="intro"?`<button class="b rec" id="recBtn">${IC.mic}Aufnehmen</button>${R.rec?`<button class="b rec" id="recPlay">${IC.ear}Mich anhören</button>`:""}`:""}</div>
  ${n>1?`<div class="claps">${syl.map((s,i)=>`<button class="clap" data-c="${i}" aria-label="Silbe ${i+1} klatschen">${i+1}</button>`).join("")}</div>`:""}
  <div id="cdown" class="countdown hide"><i></i><i></i><i></i></div>
+ ${PH(G.mix&&R.phase==="block"?PARENT.mix:PARENT[R.phase]||PARENT.block)}
  ${D&&R.phase!=="intro"?`<button class="mic" id="micBtn">${IC.mic}Jetzt du!</button><div class="live-t" id="liveT"></div>`:""}`;
  if(cueOpen)renderCues();
 }
@@ -893,7 +929,7 @@ function bonus(){
   h=`<h2>Was reimt sich auf ${esc(r[0][1])}?</h2><div class="pic">${E(r[0][0])}</div><div class="opts">${shuffle([r[1],...others]).map(o=>`<button class="opt" data-o="${esc(o[1])}">${E(o[0])}${esc(o[1])}</button>`).join("")}</div>`}
  else{const a=pick(ABC.filter(x=>x[0].length===1)),others=shuffle(ABC.filter(x=>x[0].length===1&&x!==a)).slice(0,2);G.bonus.right=a[0];t=`Mit welchem Buchstaben fängt ${a[2]} an?`;
   h=`<h2>Mit welchem Buchstaben fängt ${esc(a[2])} an?</h2><div class="pic">${E(a[1])}</div><div class="letters">${shuffle([a,...others]).map(o=>`<button data-o="${esc(o[0])}">${esc(o[0])}</button>`).join("")}</div>`}
- overlay(h+`<button class="b bl" id="bonusHear">${IC.ear}Noch mal hören</button>`);speak(t);G.bonus.say=t;
+ overlay(h+`<button class="b bl" id="bonusHear">${IC.ear}Noch mal hören</button>${PH(PARENT[k])}`);speak(t);G.bonus.say=t;
 }
 function bonusAnswer(btn,ok){G.bonus.tries++;if(btn.classList.contains("wrong"))return;
  S.log.unshift({t:Date.now(),i:"Schlau-Frage ("+G.bonus.k+")",h:"-",r:ok?"g":"b",heard:""});save();
@@ -940,7 +976,7 @@ function renderMap(){
   const lv=[0,1,2].map(l=>{const o=isOpen(w,l),d=lvDone(w,l);if(o&&!d&&!cur)cur=[w,l];
    const ic=d?'<svg class="ic" viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.1l1.5-7L2 9.3l7-.8z" fill="#fff" stroke="rgba(0,0,0,.25)" stroke-width="1.2"/></svg>':o?'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="rgba(255,255,255,.85)"/><path d="M10 7.5l6 4.5-6 4.5z" fill="currentColor"/></svg>':'<svg class="ic" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg>';
    return`<button data-start="${w},${l}" class="l${l+1} ${d?"ok":o?"open":""}" ${o?"":"disabled"} aria-label="Level ${l+1}${d?", geschafft":o?"":", gesperrt"}">${ic}<span class="dots">${"<i></i>".repeat(l+1)}</span>Level ${l+1}</button>`}).join("");
-  return`<div class="world ${open?"":"locked"} ${cur&&cur[0]===w?"cur":""}" style="--wc:${TINT[w]}">${W.focus?`<span class="tag">Therapie: ${esc(FOCUSNAME[W.focus])}</span>`:`<span class="tag stage-tag">${esc(W.stage.split(" · ")[0])}</span>`}${open?"":IC.lock}<img class="wimg" src="img/world-${W.img}.png" alt=""><h2>${esc(W.name)}</h2><p>${esc(W.stage)}</p><div class="lv">${lv}</div></div>`}).join("");
+  return`<div class="world ${open?"":"locked"} ${cur&&cur[0]===w?"cur":""}" style="--wc:${TINT[w]}">${W.focus?`<span class="tag">Therapie: ${esc(FOCUSNAME[W.focus])}</span>`:`<span class="tag stage-tag">${esc(W.stage.split(" · ")[0])}</span>`}${open?"":IC.lock}<img class="wimg" src="img/world-${W.img}.png" alt=""><h2>${esc(W.name)}</h2><p>${esc(W.stage)}</p>${PH(PARENT.world[w])}<div class="lv">${lv}</div></div>`}).join("");
  $("starCount").textContent=S.stars;
  $("mapSay").textContent=cur?`Hallo ${S.name}! Tippe auf das gelbe Level – da geht's weiter!`:`Wow, ${S.name}! Du hast alle Welten geschafft!`;
  $("mixBtn").classList.toggle("hide",Object.values(S.items).filter(v=>v.stars>=3).length<3);
@@ -1083,10 +1119,23 @@ function wireD(dd){D=dd;if(!dd)return;
  dd.onFinal(({text})=>{if(!LS)return;LS.txt+=" "+text;LS.part="";bumpQuiet(800)});
  dd.onState(({state})=>{if(state==="idle"&&LS)setTimeout(listenFinish,250)})}
 const SESSION0=Date.now();let pauseShown=false;
+/* Liste aller Sätze, die Anja sagen kann (nur zum Erzeugen der Tondateien) */
+window.__phrases=()=>{const o=[],A=t=>o.push(t);
+ ["Mix-Runde! Wir wiederholen Wörter, die du schon kannst.","Super aufgepasst! Jetzt sprichst du.","Hör gut zu! Sage ich das richtig?","Hör genau hin! Welches Bild sage ich?","Genau! Das war richtig.","Richtig!","Genau!","Super gehört!","Hmm, hör noch mal ganz genau hin!","Schau mal, das andere Bild war richtig.","Unser neues Wort:","Super geübt! Jetzt ganz allein. Was ist das?","Fast! Noch einmal ganz allein.","Wir machen es zusammen!","Fast! Hör noch mal genau hin.","Gut probiert! Noch einmal.","Super!","Toll gemacht!","Genau so!","Klasse!","Wow!","Gut gemacht!","Prima, mit Hilfe geschafft!","Das üben wir später noch mal! Du hast toll mitgemacht.","Wow! Das kannst du jetzt ganz allein!","Super! Fast ganz allein geschafft!","Toll geübt! Das wird jeden Tag leichter.","Zeit für eine Pause! Du hast ganz toll geübt.","Mix-Runde geschafft!","Level geschafft!","Fast geschafft! Wir üben das Level noch einmal, dann klappt es.","Du bekommst einen neuen Sticker für deine Insel!","Richtig! Du bist schlau!","Genau! Super!","Fast! Probier noch mal.","Super! Du kennst schon viele Buchstaben!","Und so klingt es bei mir:","Hallo! Ich bin Anja. Komm, wir reisen zusammen durch die Welten!","Hallo! Ich bin Anja. Sag mal: Mama!","Wir sind schon mittendrin.","Gleich haben wir es geschafft!","Hör dich mal selbst an!"].forEach(A);
+ HELP.forEach(h=>A(h.kid));VARIATION.forEach(A);
+ WORLDS.forEach(W=>{A(W.story);A(W.found);A(`Du hast die Welt ${W.name} geschafft!`);
+  W.lv.forEach((lv,l)=>{A(`Level ${l+1}: ${lv[0]}.`);lv[1].forEach(it=>{A(plain(it[0]));if(it[2]){const w=plain(it[0]);A(it[2]);A(`Super aufgepasst! Ich habe ${it[2]} gesagt. Richtig heißt es: ${w}!`);A(`Ich habe ${it[2]} gesagt. Richtig ist: ${w}.`);A(`Das war richtig: ${w}.`)}})})});
+ Object.values(MP).flat().forEach(p=>p.forEach(x=>{A(x[1]);A(`Ich habe ${x[1]} gesagt. Hör mal den Unterschied!`)}));
+ GRAM.flat().forEach(g=>A(g[0]));
+ SILBEN.forEach(x=>A(`Wie oft klatschst du bei ${plain(x[1])}?`));[1,2,3,4,5].forEach(n=>A(`Es sind ${n}. Klatsch mal mit!`));
+ ANLAUT.forEach(a=>A(`Was fängt so an wie ${a[3]}?`));REIM.forEach(r=>A(`Was reimt sich auf ${r[0][1]}?`));
+ ABC.forEach(a=>{A(a[2]);A(`${a[2]} fängt mit ${a[0]} an.`);A(`Mit welchem Buchstaben fängt ${a[2]} an?`);A(`Zeig mir das Bild, das mit ${a[0]} anfängt!`)});
+ const out=new Map();o.forEach(t=>sentences(t).forEach(sn=>out.set(fnv(skey(sn)),sn)));return [...out].map(([id,t])=>({id,t}))};
 /* ================= Start ================= */
 function start(d){
  if(d&&d.S)S={...S,...d.S};
  renderMap();$("title").textContent=titleText();
+ fetch("snd/list.json").then(r=>r.ok?r.json():null).then(l=>{if(l){SND=new Set(l);renderVoices()}}).catch(()=>{});
  try{loadSys();if(window.speechSynthesis)speechSynthesis.onvoiceschanged=loadSys}catch(e){}
  const use=window.claude?.use;
  if(use){use("tts").then(t=>{T=t;renderVoices()}).catch(()=>{});use("dictation").then(wireD).catch(()=>{})}
