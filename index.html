@@ -72,6 +72,7 @@ header h1{font-size:clamp(26px,5vw,44px);flex:1;text-shadow:0 3px 0 rgba(0,0,0,.
 .lv button.open:not(.ok){background:var(--sun);color:#3a2a00;animation:glow 1.6s infinite alternate}
 @keyframes glow{to{box-shadow:0 0 18px rgba(255,201,60,.8)}}
 .lock{position:absolute;top:12px;right:16px;width:26px;height:26px}
+.adultb.holding{background:rgba(255,255,255,.35)}
 .adultb{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;margin:26px 0 6px;background:transparent;border:2px dashed #4a55a8;color:var(--soft);padding:0 18px;font-size:16px}
 @media(max-width:640px){.intro{grid-template-columns:auto minmax(0,1fr)}.mixb{grid-column:1/-1}}
 </style>
@@ -249,6 +250,11 @@ header h1{font-size:clamp(26px,5vw,44px);flex:1;text-shadow:0 3px 0 rgba(0,0,0,.
 .ar select,.ar input[type=text]{font:inherit;font-size:16px;padding:8px 12px;border-radius:14px;min-height:44px;background:#fff;color:var(--navy);border:0}
 .ar input[type=checkbox]{width:24px;height:24px;accent-color:var(--mint)}
 .status{padding:10px 14px;border-radius:16px;background:#2b3584}
+.studio{display:grid;gap:6px;max-height:480px;overflow:auto;padding:4px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center;background:#f4f7fc;border-radius:12px;padding:6px 10px}
+.srow.done{background:#eafbe9}
+.srow button{min-height:40px;min-width:44px;padding:0 10px;font-size:15px;background:#fff;box-shadow:0 3px 0 #cdd8ea;color:var(--tx)}
+.srow button.recing{background:#ff4f80;color:#fff;box-shadow:0 3px 0 #c93d64}
 .ladder{display:grid;gap:6px}
 .ladder div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;background:#1f2870;border-radius:12px;padding:8px 12px;font-size:15.5px}
 table{border-collapse:collapse;width:100%;font-size:15px}
@@ -339,6 +345,11 @@ td,th{padding:6px 8px;border-bottom:1px solid #2f3a8c;text-align:left;vertical-a
   <div class="ar"><input type="checkbox" id="unlock"><label for="unlock">Alle Welten freischalten (z. B. wenn die Logopädin eine Stufe freigibt)</label></div>
   <p class="note" id="voiceNote"></p>
 
+  <h3>Eigene Stimme für Anja aufnehmen</h3>
+  <p>Am natürlichsten klingt eine echte Stimme. Nehmen Sie die Wörter und Sätze selbst auf (ruhiger Raum, deutlich und etwas langsam sprechen). Anja verwendet dann Ihre Aufnahmen; was nicht aufgenommen ist, spricht weiter die eingebaute Stimme. Die Aufnahmen bleiben nur auf diesem Gerät.</p>
+  <div class="status" id="studioInfo"></div>
+  <div class="ar"><button class="small" id="stWords">Übungswörter</button><button class="small" id="stSent">Anjas Sätze</button><span class="note" id="stCount"></span></div>
+  <div id="studio" class="studio"></div>
   <h3>Übungsstand pro Wort</h3>
   <div style="overflow-x:auto"><table><thead><tr><th>Item</th><th>Welt</th><th>Sterne</th><th>Hilfe zuletzt</th><th>Status</th></tr></thead><tbody id="itemTable"></tbody></table></div>
 
@@ -702,12 +713,19 @@ const nameless=t=>{const n=(S.name||"").trim();if(!n)return t;const re=new RegEx
 const sentences=t=>nameless(t).split(/(?<=[.!?:])\s+/).map(x=>x.trim()).filter(Boolean);
 const skey=t=>t.toLowerCase().replace(/[„“"«»]/g,"").replace(/\s+/g," ").trim();
 const fnv=t=>{let h=0x811c9dc5;for(const c of new TextEncoder().encode(t)){h^=c;h=Math.imul(h,16777619)>>>0}return h.toString(16).padStart(8,"0")};
-function useFiles(){return SND&&(S.voice==="anja"||!T)}
-function playFile(id,rate){return new Promise(res=>{try{const a=new Audio(`snd/${id}.mp3`);curAudio=a;a.playbackRate=Math.max(.6,Math.min(1.4,rate));a.preservesPitch=true;a.onended=res;a.onerror=res;a.play().catch(res);setTimeout(res,12000)}catch(e){res()}})}
+/* Eigene Aufnahmen (IndexedDB, nur auf diesem Gerät) */
+const MYREC=new Map();
+function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open("sprechwelt-stimme",1);r.onupgradeneeded=()=>r.result.createObjectStore("rec");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function recLoad(){try{const db=await idb();const tx=db.transaction("rec");const st=tx.objectStore("rec");
+ await new Promise(res=>{const c=st.openCursor();c.onsuccess=()=>{const cur=c.result;if(cur){MYREC.set(cur.key,URL.createObjectURL(cur.value));cur.continue()}else res()};c.onerror=res})}catch(e){}}
+async function recPut(id,blob){const db=await idb();await new Promise((res,rej)=>{const tx=db.transaction("rec","readwrite");tx.objectStore("rec").put(blob,id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});if(MYREC.has(id))URL.revokeObjectURL(MYREC.get(id));MYREC.set(id,URL.createObjectURL(blob))}
+async function recDel(id){const db=await idb();await new Promise(res=>{const tx=db.transaction("rec","readwrite");tx.objectStore("rec").delete(id);tx.oncomplete=res;tx.onerror=res});if(MYREC.has(id))URL.revokeObjectURL(MYREC.get(id));MYREC.delete(id)}
+function useFiles(){return (SND||MYREC.size)&&(S.voice==="anja"||!T)}
+function playFile(id,rate){return new Promise(res=>{try{const a=new Audio(MYREC.get(id)||`snd/${id}.mp3`);curAudio=a;a.playbackRate=Math.max(.6,Math.min(1.4,rate));a.preservesPitch=true;a.onended=res;a.onerror=res;a.play().catch(res);setTimeout(res,12000)}catch(e){res()}})}
 async function speakFiles(lines){
  for(const l of lines){for(const sn of sentences(l.text)){const id=fnv(skey(sn));
   if(curAudio===null)return;
-  if(SND.has(id))await playFile(id,(l.rate||1)*S.rate);else await sysSpeak([{text:sn,rate:l.rate}])}}
+  if(MYREC.has(id)||SND?.has(id))await playFile(id,(l.rate||1)*S.rate);else await sysSpeak([{text:sn,rate:l.rate}])}}
 }
 async function speak(lines,anim){
  if(typeof lines==="string")lines=[{text:lines}];
@@ -1023,7 +1041,7 @@ function show(v){
  $("backBtn").classList.toggle("hide",v==="map");
  $("title").textContent=v==="adult"?"Für Erwachsene":titleText();
  if(v!=="play"){stopSpeak();R=null;$("adultBar").innerHTML="";$("cueBox").innerHTML=""}
- if(v==="map")renderMap();if(v==="adult")renderAdultPage();if(v==="abc"){ABCG=null;renderAbc()}
+ if(v==="map")renderMap();if(v==="adult"){renderAdultPage();renderStudio()}if(v==="abc"){ABCG=null;renderAbc()}
  scrollTo({top:0,behavior:"smooth"});
 }
 function renderAdultPage(){
@@ -1034,6 +1052,36 @@ function renderAdultPage(){
  $("itemTable").innerHTML=items.length?items.map(([k,v])=>`<tr><td>${esc(plain(k))}</td><td>${esc(WORLDS[v.w]?.name||"")}</td><td>${"★".repeat(v.stars||0)||"–"}</td><td>${v.help!=null?esc(HELP[v.help].n):"–"}</td><td>${v.hard?"zu schwer – besprechen":v.stars>=3?"gefestigt":"im Aufbau"}</td></tr>`).join(""):`<tr><td colspan="5">Noch nichts geübt.</td></tr>`;
  const R2={g:"Korrekt",y:"Mit Hilfe",b:"Nochmal"};
  $("log").innerHTML=S.log.slice(0,30).map(x=>`<tr><td>${new Date(x.t).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</td><td>${esc(x.i)}</td><td>${typeof x.h==="number"?esc(HELP[x.h].n):"–"}</td><td>${R2[x.r]||""}</td><td>${esc(x.heard||"")}</td></tr>`).join("")||`<tr><td colspan="5">Noch keine Versuche.</td></tr>`;
+}
+/* Aufnahme-Studio */
+let studioMode="words",studioRec=null;
+function studioList(){const all=window.__phrases();const words=new Set();
+ WORLDS.forEach(W=>W.lv.forEach(lv=>lv[1].forEach(it=>{words.add(plain(it[0]));if(it[2])words.add(it[2])})));
+ Object.values(MP).flat().forEach(p=>p.forEach(x=>words.add(x[1])));ABC.forEach(a=>words.add(a[2]));
+ const ws=all.filter(x=>words.has(x.t)),ss=all.filter(x=>!words.has(x.t));return studioMode==="words"?ws:ss}
+function renderStudio(){
+ const ok=!!(navigator.mediaDevices?.getUserMedia&&window.MediaRecorder);
+ $("studioInfo").textContent=ok?"Tippen Sie auf „Aufnehmen“, sprechen Sie, und tippen Sie auf „Stopp“. Mit „▶“ hören Sie Ihre Aufnahme.":"Aufnehmen ist hier nicht möglich (das Mikrofon ist in dieser Ansicht gesperrt). Öffnen Sie die Sprechwelt über den GitHub-Link im Browser des Tablets.";
+ const L=studioList();const n=L.filter(x=>MYREC.has(x.id)).length;
+ $("stCount").textContent=`${n} von ${L.length} aufgenommen · gesamt ${MYREC.size}`;
+ $("stWords").classList.toggle("on",studioMode==="words");$("stSent").classList.toggle("on",studioMode!=="words");
+ $("studio").innerHTML=L.map(x=>`<div class="srow ${MYREC.has(x.id)?"done":""}" data-sid="${x.id}"><span>${esc(x.t)}</span>
+  <button data-sact="ref" aria-label="Eingebaute Stimme anhören">Anja</button>
+  <button data-sact="rec" ${ok?"":"disabled"}>${studioRec?.id===x.id?"Stopp":"Aufnehmen"}</button>
+  ${MYREC.has(x.id)?`<button data-sact="play" aria-label="Eigene Aufnahme anhören">▶</button>`:"<span></span>"}</div>`).join("");
+}
+async function studioAct(btn){
+ const row=btn.closest(".srow"),id=row.dataset.sid,act=btn.dataset.sact;
+ if(act==="ref"){stopSpeak();if(SND?.has(id)){curAudio=undefined;const a=new Audio(`snd/${id}.mp3`);curAudio=a;a.play().catch(()=>{})}return}
+ if(act==="play"){stopSpeak();const a=new Audio(MYREC.get(id));curAudio=a;a.play().catch(()=>{});return}
+ if(act==="rec"){
+  if(studioRec){const r=studioRec;studioRec=null;r.mr.stop();return}
+  try{recStream=recStream||await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+   const mr=new MediaRecorder(recStream),ch=[];mr.ondataavailable=e=>ch.push(e.data);
+   mr.onstop=async()=>{clearTimeout(t);await recPut(id,new Blob(ch,{type:mr.mimeType||"audio/webm"}));studioRec=null;renderStudio()};
+   const t=setTimeout(()=>{if(studioRec?.id===id){studioRec=null;mr.stop()}},10000);
+   studioRec={id,mr};mr.start();renderStudio();
+  }catch(e){$("studioInfo").textContent="Das Mikrofon wurde nicht freigegeben. Bitte im Browser erlauben."}}
 }
 function rateLbl(){const r=+$("rate").value;$("rateLbl").textContent=r<.8?"langsam":r<.95?"etwas langsam":r<1.05?"normal":"zügig"}
 function onHeard(text){
@@ -1061,6 +1109,9 @@ document.body.addEventListener("click",e=>{
  if(id==="nextRound")return nextRound();
  if(b.dataset.pa){const t=G.pre[G.pi];if(t.k==="det")return preAnswer(b,(b.dataset.pa==="1")===t.ok);return preAnswer(b,b.dataset.pa==="1")}
  if(id==="preHear")return speak(G.pre[G.pi].q.slice(-1),true);
+ if(b.dataset.sact)return studioAct(b);
+ if(id==="stWords"){studioMode="words";return renderStudio()}
+ if(id==="stSent"){studioMode="sent";return renderStudio()}
  if(id==="pauseMap"){closeOv();return show("map")}
  if(id==="pauseGo"){closeOv();return G.qi<G.queue.length?startRound():endLevel()}
  if(id==="abcBtn")return show("abc");
@@ -1083,9 +1134,9 @@ document.body.addEventListener("click",e=>{
   b.dataset.sure=1;b.textContent="Wirklich? Noch mal tippen";$("resetNote").textContent=""}
 });
 let ht,taps=0,tapT;const ab=$("adultOpen");const ABL="Für Erwachsene (3× tippen oder gedrückt halten)";ab.textContent=ABL;
-const abReset=()=>{clearTimeout(ht);ab.textContent=ABL};
+const abReset=()=>{clearTimeout(ht);ab.classList.remove("holding")};
 /* Gedrückt halten: auf Tablets (Silk) kommen pointerleave/cancel zu früh – nur Loslassen bricht ab */
-ab.addEventListener("pointerdown",e=>{e.preventDefault();ab.textContent="Weiter halten …";clearTimeout(ht);ht=setTimeout(()=>{abReset();show("adult")},1200)});
+ab.addEventListener("pointerdown",e=>{ab.classList.add("holding");clearTimeout(ht);ht=setTimeout(()=>{abReset();show("adult")},1200)});
 ab.addEventListener("pointerup",abReset);
 ab.addEventListener("contextmenu",e=>e.preventDefault());
 /* Alternative: dreimal schnell tippen */
@@ -1141,6 +1192,7 @@ window.__phrases=()=>{const o=[],A=t=>o.push(t);
 function start(d){
  if(d&&d.S)S={...S,...d.S};
  renderMap();$("title").textContent=titleText();
+ recLoad().then(()=>renderVoices());
  fetch("snd/list.json").then(r=>r.ok?r.json():null).then(l=>{if(l){SND=new Set(l);renderVoices()}}).catch(()=>{});
  try{loadSys();if(window.speechSynthesis)speechSynthesis.onvoiceschanged=loadSys}catch(e){}
  const use=window.claude?.use;
