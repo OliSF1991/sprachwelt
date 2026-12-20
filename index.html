@@ -72,7 +72,7 @@ header h1{font-size:clamp(26px,5vw,44px);flex:1;text-shadow:0 3px 0 rgba(0,0,0,.
 .lv button.open:not(.ok){background:var(--sun);color:#3a2a00;animation:glow 1.6s infinite alternate}
 @keyframes glow{to{box-shadow:0 0 18px rgba(255,201,60,.8)}}
 .lock{position:absolute;top:12px;right:16px;width:26px;height:26px}
-.adultb{margin:26px 0 6px;background:transparent;border:2px dashed #4a55a8;color:var(--soft);padding:0 18px;font-size:16px}
+.adultb{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;margin:26px 0 6px;background:transparent;border:2px dashed #4a55a8;color:var(--soft);padding:0 18px;font-size:16px}
 @media(max-width:640px){.intro{grid-template-columns:auto minmax(0,1fr)}.mixb{grid-column:1/-1}}
 </style>
 <section id="map">
@@ -104,7 +104,7 @@ header h1{font-size:clamp(26px,5vw,44px);flex:1;text-shadow:0 3px 0 rgba(0,0,0,.
   </section>
   <h2 class="wtitle">Die Welten</h2>
   <div class="worlds" id="worlds"></div>
-  <button class="adultb" id="adultOpen">Für Erwachsene (gedrückt halten)</button>
+  <button class="adultb" id="adultOpen">Für Erwachsene (3× tippen oder gedrückt halten)</button>
 </section>
 
 <style>
@@ -1040,9 +1040,14 @@ document.body.addEventListener("click",e=>{
  if(id==="resetAll"){if(b.dataset.sure){S={...DEF,name:S.name,voice:S.voice,rate:S.rate,reps:S.reps};save();delete b.dataset.sure;b.textContent="Fortschritt zurücksetzen";$("resetNote").textContent="Zurückgesetzt.";$("starCount").textContent=0;return renderAdultPage()}
   b.dataset.sure=1;b.textContent="Wirklich? Noch mal tippen";$("resetNote").textContent=""}
 });
-let ht;const ab=$("adultOpen");
-ab.addEventListener("pointerdown",e=>{e.preventDefault();ab.textContent="Weiter halten …";ht=setTimeout(()=>{ab.textContent="Für Erwachsene (gedrückt halten)";show("adult")},1500)});
-["pointerup","pointerleave","pointercancel"].forEach(x=>ab.addEventListener(x,()=>{clearTimeout(ht);ab.textContent="Für Erwachsene (gedrückt halten)"}));
+let ht,taps=0,tapT;const ab=$("adultOpen");const ABL="Für Erwachsene (3× tippen oder gedrückt halten)";ab.textContent=ABL;
+const abReset=()=>{clearTimeout(ht);ab.textContent=ABL};
+/* Gedrückt halten: auf Tablets (Silk) kommen pointerleave/cancel zu früh – nur Loslassen bricht ab */
+ab.addEventListener("pointerdown",e=>{e.preventDefault();ab.textContent="Weiter halten …";clearTimeout(ht);ht=setTimeout(()=>{abReset();show("adult")},1200)});
+ab.addEventListener("pointerup",abReset);
+ab.addEventListener("contextmenu",e=>e.preventDefault());
+/* Alternative: dreimal schnell tippen */
+ab.addEventListener("click",()=>{taps++;clearTimeout(tapT);tapT=setTimeout(()=>taps=0,1300);if(taps>=3){taps=0;abReset();show("adult")}});
 ab.addEventListener("keydown",e=>{if(e.key==="Enter")show("adult")});
 $("rate").addEventListener("input",e=>{S.rate=+e.target.value;rateLbl();save()});
 $("reps").addEventListener("input",e=>{S.reps=+e.target.value;$("repsLbl").textContent=S.reps;save()});
