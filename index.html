@@ -43,7 +43,7 @@ header h1{font-size:clamp(26px,5vw,44px);flex:1;text-shadow:0 3px 0 rgba(0,0,0,.
 
 <style>
 .hero{position:relative;border-radius:34px;overflow:hidden;margin:4px 0 22px;min-height:clamp(250px,40vw,420px);display:grid;align-items:end}
-.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:drift 18s ease-in-out infinite alternate}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 @keyframes drift{to{transform:scale(1.06) translateY(-8px)}}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(8,12,45,.88))}
 .intro{position:relative;z-index:1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:end;padding:14px 18px}
@@ -89,6 +89,8 @@ header h1{font-size:clamp(26px,5vw,44px);flex:1;text-shadow:0 3px 0 rgba(0,0,0,.
     <button class="tool" id="abcBtn"><img src="img/e/1f524.webp" alt="" onerror="this.remove()">Anlaut-Tabelle</button>
     <button class="tool hide" id="mixBtn"><img src="img/e/1f3b2.webp" alt="" onerror="this.remove()">Mix-Runde</button>
   </div>
+  <h2 class="wtitle">Dein Abenteuer-Pfad</h2>
+  <div class="trail" id="worlds"></div>
   <section class="reward" aria-label="Meine Insel und Sammlung">
     <div class="isle" id="isle"><img src="img/world-tropical.png" alt="Deine eigene Insel"></div>
     <div class="rpanel">
@@ -103,8 +105,6 @@ header h1{font-size:clamp(26px,5vw,44px);flex:1;text-shadow:0 3px 0 rgba(0,0,0,.
       <div class="album" id="album"></div>
     </div>
   </section>
-  <h2 class="wtitle">Dein Abenteuer-Pfad</h2>
-  <div class="trail" id="worlds"></div>
   <button class="adultb" id="adultOpen">Für Erwachsene (3× tippen oder gedrückt halten)</button>
 </section>
 
@@ -515,12 +515,12 @@ button{text-align:center;justify-content:center;align-items:center;justify-items
 .letters button,.clap{display:inline-grid;place-items:center}
 
 /* ===== Abenteuer-Pfad ===== */
-.trail{position:relative;margin:6px auto 22px;max-width:780px;border-radius:34px;overflow:hidden;padding:18px 0 40px;
+.trail{position:relative;margin:6px auto 22px;max-width:780px;border-radius:34px;overflow:hidden;padding:clamp(80px,20vw,120px) 0 30px;
  background:linear-gradient(180deg,#2f5fb8 0%,#4f93dd 18%,#7cc0ef 45%,#a9dcf5 72%,#d9f1fb 100%);box-shadow:inset 0 0 0 4px rgba(255,255,255,.7),var(--sh2)}
 .trail::before{content:"";position:absolute;inset:0;pointer-events:none;background:
  radial-gradient(2px 2px at 12% 4%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 30% 2%,#fff 50%,transparent),radial-gradient(2px 2px at 64% 5%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 85% 3%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 48% 8%,#fff 50%,transparent),
  radial-gradient(120% 30% at 50% 102%,rgba(255,255,255,.95),transparent 70%)}
-.trail .goal{position:relative;z-index:3;margin:4px auto 6px;width:max-content;max-width:90%;display:flex;gap:10px;align-items:center;background:linear-gradient(#fff,#fff4dc);border-radius:22px;padding:8px 16px 8px 10px;box-shadow:0 6px 0 #e7c98a,0 10px 22px rgba(20,40,90,.3);color:var(--tx)}
+.trail .goal{position:relative;z-index:3;margin:14px auto 0;width:max-content;max-width:90%;display:flex;gap:10px;align-items:center;background:linear-gradient(#fff,#fff4dc);border-radius:22px;padding:8px 16px 8px 10px;box-shadow:0 6px 0 #e7c98a,0 10px 22px rgba(20,40,90,.3);color:var(--tx)}
 .trail .goal img{width:44px;height:44px}.trail .goal b{display:block;font-size:19px}.trail .goal span{font-size:13px;color:var(--soft);font-weight:700}
 .stops{position:relative}
 .stop{--S:min(calc(100vw - 30px),780px);position:relative;height:calc(var(--S)*.6);min-height:250px}
@@ -556,11 +556,11 @@ button{text-align:center;justify-content:center;align-items:center;justify-items
 .road .r2{stroke:#fff6dc;stroke-width:17}
 .road .r3{stroke:#FFD447;stroke-width:8;stroke-dasharray:2 16;filter:drop-shadow(0 0 4px rgba(255,180,0,.8))}
 .hopper{position:absolute;z-index:4;width:clamp(58px,15vw,92px);transform:translate(-50%,-100%);margin-top:-14px;pointer-events:none;filter:drop-shadow(0 10px 8px rgba(0,0,0,.35))}
-.cloud{position:absolute;z-index:0;pointer-events:none;width:46%;height:70px;border-radius:60px;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0));filter:blur(3px);animation:drift 40s linear infinite}
+.cloud{position:absolute;z-index:0;pointer-events:none;width:46%;height:70px;border-radius:60px;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0));filter:blur(3px);animation:cdrift 40s linear infinite}
 .cloud::after{content:"";position:absolute;left:25%;top:-35px;width:50%;height:80px;border-radius:50%;background:inherit}
 .cloud.c1{top:14%;left:-20%}.cloud.c2{top:38%;left:60%;animation-duration:55s;animation-direction:reverse}.cloud.c3{top:62%;left:10%;animation-duration:48s}.cloud.c4{top:84%;left:55%;animation-duration:60s;animation-direction:reverse}
 .cloud.c3,.cloud.c4{z-index:3;opacity:.55}
-@keyframes drift{from{transform:translateX(-30%)}to{transform:translateX(60%)}}
+@keyframes cdrift{from{transform:translateX(-30%)}to{transform:translateX(60%)}}
 @media(prefers-reduced-motion:reduce){.cloud,.stop .wimg,.node.open{animation:none!important}}
 @media(max-width:520px){.stop .wl .ph{display:none}.stop .wl{width:34%;padding:8px 6px}}
 .adultb{color:#5d6f94!important;border-color:#a9b8cf!important}
@@ -1046,7 +1046,7 @@ function closeOv(){$("ov").classList.add("hide")}
 /* ================= Karte ================= */
 function renderMap(){
  let cur=null;
- const NP=[[27,69],[62,64],[45,40]];
+ const NP=[[45,36],[62,60],[27,68]];
  const stops=WORLDS.map((W,w)=>{
   const open=isOpen(w,0),side=w%2?"r":"l";
   const nodes=[0,1,2].map(l=>{const o=isOpen(w,l),d=lvDone(w,l);if(o&&!d&&!cur)cur=[w,l];
@@ -1055,7 +1055,7 @@ function renderMap(){
    return`<button class="node l${l+1} ${d?"ok":o?"open":"shut"}" data-hop="${w},${l}" style="left:${xx}%;top:${y}%" ${o?"":"disabled"} aria-label="${esc(W.name)}, Level ${l+1}${d?", geschafft":o?"":", gesperrt"}">${ic}</button>`}).join("");
   const tag=W.focus?`<span class="tag">Therapie: ${esc(FOCUSNAME[W.focus])}</span>`:`<span class="tag stage-tag">${esc(W.stage.split(" · ")[0])}</span>`;
   return`<div class="stop s${side} ${open?"":"locked"}" data-w="${w}" style="--wc:${TINT[w]}"><div class="glow"></div><div class="isl"><img class="wimg" src="img/world-${W.img}.png" alt="">${nodes}</div><div class="wl">${tag}<h2>${esc(W.name)}</h2><p>${esc(W.stage)}</p>${PH(PARENT.world[w])}</div></div>`});
- $("worlds").innerHTML=`<div class="goal"><img src="img/e/1f6a9.webp" alt="" onerror="this.remove()"><div><b>Ziel: Schulstart</b><span>Ganz oben wartet die Schule!</span></div></div><div class="stops">${stops.reverse().join("")}</div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="cloud c4"></div><svg class="road" aria-hidden="true"></svg><img class="hopper" src="img/guide.png" alt="Anja">`;
+ $("worlds").innerHTML=`<div class="stops">${stops.join("")}</div><div class="goal"><img src="img/e/1f6a9.webp" alt="" onerror="this.remove()"><div><b>Ziel: Schulstart</b><span>Am Ende des Pfads wartet die Schule!</span></div></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="cloud c4"></div><svg class="road" aria-hidden="true"></svg><img class="hopper" src="img/guide.png" alt="Anja">`;
  MAPCUR=cur;
  requestAnimationFrame(()=>drawTrail(true));
  $("starCount").textContent=S.stars;
@@ -1082,7 +1082,7 @@ function drawTrail(first){
  const key=[target.w,target.l];
  if(first&&last&&(last[0]!==key[0]||last[1]!==key[1])){const from=nodeXY(last[0],last[1]);if(from){place(from);setTimeout(()=>hopTo(target.q),500)}else place(target.q)}else place(target.q);
  try{localStorage.setItem("swHop",JSON.stringify(key))}catch(e){}
- if(first){const n=t.querySelector(`[data-hop="${key[0]},${key[1]}"]`);if(n&&view==="map")setTimeout(()=>n.scrollIntoView({block:"center",behavior:"smooth"}),350)}
+ 
 }
 function hopTo(q,done){
  const h=$("worlds").querySelector(".hopper");if(!h){done&&done();return}
@@ -1129,7 +1129,7 @@ function show(v){
  $("title").textContent=v==="adult"?"Für Erwachsene":titleText();
  if(v!=="play"){stopSpeak();R=null;$("adultBar").innerHTML="";$("cueBox").innerHTML=""}
  if(v==="map")renderMap();if(v==="adult"){renderAdultPage();renderStudio()}if(v==="abc"){ABCG=null;renderAbc()}
- if(v!=="map")scrollTo({top:0,behavior:"smooth"});
+ scrollTo({top:0,behavior:"smooth"});
 }
 function renderAdultPage(){
  $("micInfo").textContent=(D?"Mikrofon-Vorschlag ist aktiv: Wenn das Kind auf „Jetzt du!“ tippt, leuchtet die vorgeschlagene Taste. Es zählt nur Ihre Taste.":"Mikrofon-Erkennung ist auf diesem Gerät nicht verfügbar. Das Spiel funktioniert vollständig mit den drei Tasten.")+(REC?" Mit „Aufnehmen“ kann sich das Kind selbst anhören.":"");$("pause").value=S.pauseMin;
